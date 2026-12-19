@@ -43,7 +43,7 @@
     const tyreW=w*.17,tyreH=h*.29;
     for(const side of [-1,1]){
       for(const yy of [-.27,.27]){
-        const tx=side*w*.39,ty=y+yy*h;
+        const tx=side*w*.39,ty=yy*h;
         ctx.fillStyle="#050608";
         ctx.beginPath();ctx.roundRect(tx-tyreW/2,ty-tyreH/2,tyreW,tyreH,tyreW*.28);ctx.fill();
         ctx.strokeStyle="#52565e";ctx.lineWidth=Math.max(1,w*.025);ctx.stroke();
