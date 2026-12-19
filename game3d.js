@@ -215,13 +215,36 @@
     const paintColors={red:0xf12643,blue:0x168eea,green:0x17a96d,purple:0x8b55db,gold:0xd9a441,white:0xe8edf4,black:0x171b24};
     function tunedStats(){return {topSpeed:selectedCar.topSpeed+tuning.engine*12+tuning.aero*2,accel:selectedCar.accel+tuning.engine*13,handling:selectedCar.handling*(1+tuning.tyres*.075+tuning.aero*.045),drift:selectedCar.drift*(1+tuning.tyres*.035)}}
     let player=makeCar(selectedCar.color,'vortex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);
+    const previewCanvas=document.getElementById("garage-preview");
+    let previewRenderer=null,previewScene=null,previewCamera=null,previewCar=null;
+    if(previewCanvas){
+      previewScene=new THREE.Scene();previewScene.background=new THREE.Color(0x100b10);
+      previewCamera=new THREE.PerspectiveCamera(34,1,.1,100);previewCamera.position.set(6,3.4,7.2);previewCamera.lookAt(0,.55,0);
+      previewScene.add(new THREE.HemisphereLight(0xe8efff,0x21121a,2.2));
+      const keyLight=new THREE.DirectionalLight(0xffd5c8,3.1);keyLight.position.set(-4,8,6);previewScene.add(keyLight);
+      const rimLight=new THREE.DirectionalLight(0xff244d,2.2);rimLight.position.set(5,3,-5);previewScene.add(rimLight);
+      const floor=new THREE.Mesh(new THREE.CircleGeometry(5,48),mat(0x25202a,.5,.45));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;previewScene.add(floor);
+      try{previewRenderer=new THREE.WebGLRenderer({canvas:previewCanvas,antialias:true,alpha:false,powerPreference:"low-power"});previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));previewRenderer.outputColorSpace=THREE.SRGBColorSpace;previewRenderer.toneMapping=THREE.ACESFilmicToneMapping;}catch(error){previewRenderer=null}
+    }
+    function updateGaragePreview(){
+      if(!previewScene||!previewRenderer)return;
+      if(previewCar)previewScene.remove(previewCar);
+      const color=tuning.paint==="stock"?selectedCar.color:paintColors[tuning.paint];
+      const style=Object.keys(carProfiles).find(k=>carProfiles[k]===selectedCar)||"vortex";
+      previewCar=makeCar(color,style,tuning);previewCar.scale.set(.95*selectedCar.width,.95,.95*selectedCar.length);previewCar.rotation.y=-.38;previewScene.add(previewCar);
+      const name=document.getElementById("showroom-name"),spec=document.getElementById("showroom-spec");
+      if(name)name.textContent=selectedCar.name;
+      if(spec)spec.textContent=(tuning.kit==="factory"?"FACTORY BODY":tuning.kit.toUpperCase()+" KIT")+" · "+(tuning.neon==="off"?"NO UNDERGLOW":tuning.neon.toUpperCase()+" NEON")+" · "+tuning.rims.toUpperCase()+" RIMS";
+    }
+    function resizeGaragePreview(){if(!previewRenderer||!previewCanvas||!previewCamera)return;const w=previewCanvas.clientWidth,h=previewCanvas.clientHeight;if(!w||!h)return;previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix()}
+    if(previewCanvas){new ResizeObserver(resizeGaragePreview).observe(previewCanvas);window.addEventListener("resize",resizeGaragePreview)}
     function refreshTunedCar(){
       const color=tuning.paint==="stock"?selectedCar.color:paintColors[tuning.paint];
       const style=Object.keys(carProfiles).find(k=>carProfiles[k]===selectedCar)||"vortex";
       const replacement=makeCar(color,style,tuning);
       replacement.scale.set(.84*selectedCar.width,.84,.84*selectedCar.length);
       replacement.position.set(player.position.x,0,4);
-      scene.remove(player);player=replacement;scene.add(player);
+      scene.remove(player);player=replacement;scene.add(player);updateGaragePreview();
     }
     function updateTuningUI(){
       const stats=tunedStats(),put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
@@ -249,7 +272,7 @@
       const defaults={"tune-kit":"factory","tune-rims":"silver","tune-neon":"off","tune-spoiler":"standard","tune-ride":"normal"};Object.entries(defaults).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value});
       applyTuning();
     });
-    updateTuningUI();
+    updateTuningUI();updateGaragePreview();resizeGaragePreview();
     function chooseCar(id){
       const profile=carProfiles[id];if(!profile)return;
       selectedCar=profile;refreshTunedCar();updateTuningUI();
@@ -455,6 +478,7 @@
         audioUpdate();
       }
       renderer.render(scene,camera);
+      if(previewRenderer&&previewScene&&previewCamera){if(previewCar&&active===false)previewCar.rotation.y+=dt*.12;previewRenderer.render(previewScene,previewCamera)}
     }
     requestAnimationFrame(animate);
     stage.classList.add("has-3d");
