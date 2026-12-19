@@ -568,9 +568,11 @@
         }
         if(crashFlash>0){crashFlash=Math.max(0,crashFlash-dt);redLight.intensity=38+crashFlash*22;}
 
-        camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.14,3.8,dt);
+        const cameraBehind=10.2,cameraAhead=8;
+        camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.14-Math.sin(drivingHeading)*cameraBehind,3.8,dt);
+        camera.position.z=THREE.MathUtils.damp(camera.position.z,4+Math.cos(drivingHeading)*cameraBehind,3.8,dt);
         camera.position.y=THREE.MathUtils.damp(camera.position.y,5.15+(drifting?.28:0),3.4,dt);
-        camera.lookAt(player.position.x*.16,1.0,-7.5);
+        camera.lookAt(player.position.x*.16+Math.sin(drivingHeading)*cameraAhead,1.0,4-Math.cos(drivingHeading)*cameraAhead);
         redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
         camera.position.z=THREE.MathUtils.damp(camera.position.z,nitro?15.2:14.2,3,dt);
         audioUpdate();
