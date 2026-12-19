@@ -14,3 +14,10 @@ body{display:grid;place-items:center;padding:18px;background:radial-gradient(ell
 .footer{height:43px;font-size:8px;color:#687488}.footer b{color:var(--red);margin:0 5px}
 .hidden{display:none!important}.touch-controls{display:none;position:absolute;bottom:16px;left:0;right:0;justify-content:space-between;padding:0 18px}.touch-controls button{width:52px;height:52px;border:1px solid #ffffff70;background:#101725b8;color:white;font-size:28px;font-weight:800;border-radius:50%;touch-action:none}.touch-controls #nitro-btn{font-size:12px;color:#8cecff;border-color:#54dfff}
 @media(max-width:650px){body{padding:0}.game-shell{border:0}.topbar{height:52px;padding:0 14px}.top-meta{font-size:8px}.stage{aspect-ratio:4/5;min-height:500px}.hud{inset:15px 14px auto}.position,.speed{font-size:44px}.nitro-wrap{top:76px;width:42%}.controls-hint{display:none}.touch-controls{display:flex}.footer{padding:0 12px;font-size:7px}.center-message h1{font-size:64px}}
+
+/* Garage selection */
+.garage-selectors{display:flex;gap:10px;width:min(440px,82%);margin:0 0 18px;text-align:left}
+.garage-selectors label{flex:1;min-width:0;color:#ff858b;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.garage-selectors select{display:block;width:100%;margin-top:7px;padding:11px 9px;border:1px solid #596477;background:#111a28;color:#f5f7fb;font:600 11px Inter,Arial,sans-serif;outline:none}
+.garage-selectors select:focus{border-color:#ff5963}
+@media(max-width:650px){.garage-selectors{width:88%;gap:7px}.garage-selectors select{font-size:10px;padding:10px 5px}.center-message p{margin-bottom:13px}}
