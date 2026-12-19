@@ -96,7 +96,7 @@
     };
     const rivals=[];
     const rivalColors=[0x22bfe8,0xd8dce5,0xa56be8,0xe6a13a,0x4bd0a0];
-    function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);scene.add(c);rivals.push(c)}
+    function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
     let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,engineCtx=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null;
@@ -147,29 +147,58 @@
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         dashGroup.children.forEach(d=>{d.position.z+=speed*dt*.72;if(d.position.z>12)d.position.z=-480});
         scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>16)o.position.z=-480});
+        // Traffic movement and physical arcade collisions.
         rivals.forEach((r,i)=>{
-          r.position.z+=speed*dt*.55+dt*(9+i%3*3);
-          r.position.x+=Math.sin(now*.0005+i)*dt*.25;
-          // Simple arcade collision volume: car width ~2 units, length ~4 units.
-          const dx=r.position.x-player.position.x,dz=r.position.z-player.position.z;
-          if(Math.abs(dx)<1.72&&Math.abs(dz)<3.25&&(r.userData.hitLock||0)<now){
-            r.userData.hitLock=now+1250;
-            const side=dx===0?(Math.random()<.5?-1:1):Math.sign(dx);
-            speed*=.38;
-            playerX=THREE.MathUtils.clamp(playerX-side*1.05,-8,8);
-            player.position.x=THREE.MathUtils.clamp(player.position.x-side*.72,-8,8);
-            r.position.x=THREE.MathUtils.clamp(r.position.x+side*2.15,-8.5,8.5);
-            r.position.z=-22-i*2;
-            r.rotation.y=side*.62;
-            r.rotation.z=-side*.38;
-            crashFlash=.55;crashShake=.42;crashSpin=-side*.55;
-          }
+          const u=r.userData;
+          r.position.z+=speed*dt*.55+dt*(9+i%3*3)+(u.vz||0)*dt;
+          r.position.x+=(Math.sin(now*.0005+i)*.25+(u.vx||0))*dt;
+          u.vx=(u.vx||0)*Math.exp(-2.8*dt);
+          u.vz=(u.vz||0)*Math.exp(-1.9*dt);
+          u.spin=(u.spin||0)*Math.exp(-3.2*dt);
+          r.rotation.y=u.spin;
+          r.rotation.z=-u.spin*.35;
           if(r.position.z>18){
             r.position.z=-120-Math.random()*100;
             r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)];
-            r.rotation.set(0,0,0);
+            u.vx=0;u.vz=0;u.spin=0;r.rotation.set(0,0,0);u.hitLock=0;
+          }
+          // Player-vs-rival overlap: separate both cars, transfer impact momentum.
+          const dx=r.position.x-player.position.x;
+          const dz=r.position.z-player.position.z;
+          if(Math.abs(dx)<2.05&&Math.abs(dz)<3.75&&u.hitLock<now){
+            const side=Math.abs(dx)>.08?Math.sign(dx):(Math.random()<.5?-1:1);
+            const overlapX=2.05-Math.abs(dx);
+            const overlapZ=3.75-Math.abs(dz);
+            const impact=Math.min(1,Math.max(.35,speed/150));
+            // Move both cars out of overlap immediately.
+            playerX=THREE.MathUtils.clamp(playerX-side*(overlapX*.62+.28),-8,8);
+            player.position.x=THREE.MathUtils.clamp(player.position.x-side*(overlapX*.62+.28),-8,8);
+            r.position.x=THREE.MathUtils.clamp(r.position.x+side*(overlapX*.78+.35),-8.5,8.5);
+            // A glancing side impact produces lateral shove; a front/rear hit adds recoil.
+            u.vx=side*(3.2+impact*4.5);
+            u.vz=-Math.sign(dz||1)*(2.5+impact*5);
+            u.spin=-side*(.45+impact*.7);
+            u.hitLock=now+850;
+            speed=Math.max(18,speed*(.48-impact*.12));
+            crashFlash=.65;crashShake=.75;crashSpin=-side*(.55+impact*.5);
+            player.rotation.y=side*.24;
+            player.rotation.z=-side*.28;
           }
         });
+        // Rival cars can collide with one another too.
+        for(let i=0;i<rivals.length;i++)for(let j=i+1;j<rivals.length;j++){
+          const a=rivals[i],b=rivals[j],au=a.userData,bu=b.userData;
+          const dx=b.position.x-a.position.x,dz=b.position.z-a.position.z;
+          if(Math.abs(dx)<1.75&&Math.abs(dz)<3.25&&Math.max(au.hitLock||0,bu.hitLock||0)<now){
+            const side=dx===0?(i%2?1:-1):Math.sign(dx);
+            const push=(1.75-Math.abs(dx))*.7+.45;
+            a.position.x-=side*push;b.position.x+=side*push;
+            au.vx=-side*3.5;bu.vx=side*3.5;
+            au.vz=-1.8;bu.vz=1.8;
+            au.spin=side*.55;bu.spin=-side*.55;
+            au.hitLock=bu.hitLock=now+700;
+          }
+        }
         if(crashShake>0){
           crashShake=Math.max(0,crashShake-dt*1.8);
           camera.position.x+=Math.sin(now*.09)*crashShake*.5;
