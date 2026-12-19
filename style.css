@@ -148,3 +148,62 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 @media(max-width:800px){.hero{padding-top:58px;min-height:unset}.hero-art{min-height:300px}.section-block{padding-top:78px;padding-bottom:78px}.car-card{min-height:245px}}
 @media(max-width:520px){.hero h1{font-size:clamp(55px,14vw,72px)}.hero-art{min-height:220px}.feature-strip{border-left:0;border-right:0}.section-block{padding:66px 18px}.car-card{min-height:220px}.race-section{padding:58px 10px 76px}.stage{border-radius:2px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* ASPHALT-X automotive showroom homepage */
+.site-header{height:78px;grid-template-columns:1fr auto 1fr;padding:0 clamp(18px,3vw,46px);position:sticky;top:0;z-index:30}
+.site-header>.brand{grid-column:1;grid-row:1;justify-self:start;font-size:23px;letter-spacing:2.4px}
+.brand-mark{width:38px;height:38px;font-size:30px;box-shadow:0 0 24px #ff294855}
+.nav-left{grid-column:2;grid-row:1;justify-self:center;gap:clamp(13px,2vw,30px)}
+.nav-right{grid-column:3;grid-row:1;justify-self:end;gap:clamp(12px,1.8vw,25px)}
+.nav a{font-size:9px;letter-spacing:1.15px}.nav-play{padding:12px 16px!important;border:1px solid #9e2037}
+.menu-toggle{display:none}
+.hero{min-height:590px;grid-template-columns:.72fr 1.28fr;padding:70px clamp(25px,5vw,76px) 58px;align-items:center}
+.hero-copy{z-index:2}.hero h1{font-size:clamp(58px,7vw,100px);line-height:.86}
+.hero-art{min-height:420px;overflow:visible}.hero-word{font-size:clamp(100px,16vw,220px);right:-2%;top:10%;opacity:.045}
+.hero-car{width:112%;max-width:none;right:-7%;bottom:4%;transform:scale(1.02);filter:drop-shadow(0 28px 38px #000) drop-shadow(0 0 32px #ed173755)}
+.hero-orbit{border-color:#ff294833}.art-caption{bottom:4px}.hero-bottomline{bottom:20px}
+.category-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px clamp(18px,2.5vw,36px) 45px;background:#08080b}
+.category-tile{min-height:128px;padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:8px;text-decoration:none;color:#fff;background:linear-gradient(110deg,#09090cdd,#09090c44),radial-gradient(ellipse at 78% 35%,#b51e36,#17151b 64%)}
+.category-tile:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,transparent 30%,#ff29482a 75%,transparent);transform:translateX(-100%);transition:transform .45s}
+.category-tile:hover:before{transform:translateX(0)}
+.category-tile span{font-size:8px;letter-spacing:1.6px;color:#ff8293;font-weight:900}
+.category-tile b{font:800 25px 'Barlow Condensed';letter-spacing:1px;margin-top:12px}
+.category-tile small{font-size:10px;color:#c9c1c5;margin-top:3px}
+.category-tile i{position:absolute;right:16px;bottom:18px;color:#ff405c;font-size:22px;font-style:normal}
+.cat-drift{background:linear-gradient(110deg,#09090cdd,#09090c44),radial-gradient(ellipse at 78% 35%,#4c4b58,#17151b 64%)}
+.cat-track{background:linear-gradient(110deg,#09090cdd,#09090c44),radial-gradient(ellipse at 78% 35%,#a14c28,#17151b 64%)}
+.cat-night{background:linear-gradient(110deg,#09090cdd,#09090c44),radial-gradient(ellipse at 78% 35%,#194c77,#17151b 64%)}
+.section-block{padding:66px clamp(18px,3vw,42px) 82px}
+.section-heading{align-items:end;margin-bottom:28px}.section-heading h2{font-size:clamp(42px,5vw,66px);line-height:.9}
+.garage-showroom{display:none}.garage-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.car-card{min-height:250px;border-radius:8px;background:linear-gradient(180deg,#17161a,#09090c);overflow:hidden}
+.car-card:before{height:62%;inset:0 0 auto;background:radial-gradient(ellipse at 50% 55%,var(--glow,#7d1a2e) 0,transparent 58%),linear-gradient(145deg,#29262b,#0b0b0e 70%);opacity:.9}
+.car-card:after{top:14px;right:14px}.car-silhouette{font-size:130px;right:18px;top:3px;opacity:.14}
+.car-info{left:18px;bottom:16px;right:18px}.car-info h3{font-size:29px}.car-info p{margin:5px 0;font-size:10px}.car-info small{font-size:8px}
+.car-number{left:17px;top:14px;font-size:21px}.card-arrow{right:16px;bottom:16px}
+.tuning-bay{border-radius:8px}.tracks-section{padding-top:55px}.track-grid{gap:12px}.track-card{border-radius:8px}
+.race-section{padding:65px clamp(14px,3vw,42px) 90px}.multiplayer-panel{border-radius:8px}.stage{border-radius:8px;overflow:hidden}
+.site-footer{padding-bottom:90px}.mobile-dock{display:none}
+@media(max-width:850px){
+ .site-header{height:66px;display:flex;justify-content:space-between;padding:0 16px}
+ .site-header>.brand{font-size:19px}.menu-toggle{display:block;order:3;background:none;border:0;color:white;font-size:24px}
+ .nav{display:none;position:absolute;left:0;right:0;top:66px;padding:17px;background:#09090cf5;border-bottom:1px solid #762338}
+ .nav-left{top:66px}.nav-right{top:116px}.menu-open .nav{display:flex;justify-content:center;flex-wrap:wrap}
+ .hero{grid-template-columns:1fr;padding:52px 24px 30px;min-height:unset}.hero-art{min-height:290px;margin-top:10px}
+ .hero-car{width:108%;right:-4%}.hero-bottomline{display:none}
+ .category-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 15px 28px}.category-tile{min-height:112px}
+ .garage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px){
+ body{padding-bottom:66px}.hero{padding:40px 18px 18px}.hero h1{font-size:58px}
+ .hero-copy>p{font-size:12px}.hero-art{min-height:210px}
+ .category-strip{gap:8px;padding:12px 10px 24px}.category-tile{min-height:100px;padding:12px;border-radius:6px}
+ .category-tile b{font-size:21px}.category-tile small{font-size:8px}
+ .section-block{padding:54px 13px}.garage-grid{grid-template-columns:1fr}.car-card{min-height:210px}
+ .section-heading h2{font-size:46px}
+ .mobile-dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#170a0fef,#08080bf9);border-top:1px solid #7a263b;box-shadow:0 -10px 30px #0009}
+ .mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#c9c0c4;font-size:7px;letter-spacing:.7px;font-weight:800}
+ .mobile-dock b{font-size:20px;color:#ff405b;line-height:1.2}
+ .site-footer{padding-bottom:25px}.stage{aspect-ratio:4/5;min-height:500px}
+}
