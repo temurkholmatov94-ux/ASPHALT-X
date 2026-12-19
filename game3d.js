@@ -187,6 +187,7 @@
             crashFlash=.65;crashShake=.75;crashSpin=-side*(.55+impact*.5);
             player.rotation.y=side*.24;
             player.rotation.z=-side*.28;
+            burstSparks((player.position.x+r.position.x)*.5,(player.position.z+r.position.z)*.5,side);
           }
         });
         // Rival cars can collide with one another too.
@@ -201,6 +202,7 @@
             au.vz=-1.8;bu.vz=1.8;
             au.spin=side*.55;bu.spin=-side*.55;
             au.hitLock=bu.hitLock=now+700;
+            burstSparks((a.position.x+b.position.x)*.5,(a.position.z+b.position.z)*.5,side);
           }
         }
         for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.life-=dt;p.vy-=9*dt;p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;p.mesh.scale.multiplyScalar(Math.max(.01,1-dt*2));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();sparks.splice(i,1)}}
