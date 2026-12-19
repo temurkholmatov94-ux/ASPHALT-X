@@ -30,7 +30,8 @@
     scene.fog=new THREE.FogExp2(0x9aabb5,.0018);
     const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0xb18a5a,0,.98));
     ground.rotation.x=-Math.PI/2;ground.position.set(0,-.18,-190);scene.add(ground);
-    const roadMat=mat(0x292d34,.18,.82),lineMat=mat(0xf5f1e8,.08,.52);
+    roadMat.color.setHex(0x292d34);roadMat.metalness=.18;roadMat.roughness=.82;
+    lineMat.color.setHex(0xf5f1e8);lineMat.metalness=.08;lineMat.roughness=.52;
     const curbRed=mat(0xe74336,.12,.65),curbWhite=mat(0xf1eee5,.08,.65);
     const edgeMat=mat(0x4b4d50,.25,.72),rockMats=[mat(0x806044,0,.98),mat(0x98704d,0,.98),mat(0x6e543f,0,.98)];
     const road=new THREE.Mesh(new THREE.PlaneGeometry(22,520),roadMat);
