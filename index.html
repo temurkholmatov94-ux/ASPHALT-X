@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="ASPHALT-X — an original high-speed arcade racing prototype.">
+  <title>ASPHALT-X | Arcade Racing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="ASPHALT-X home"><span class="brand-mark">X</span><span>ASPHALT<span class="brand-dash">-</span>X</span></a>
+      <div class="top-meta"><span class="live-dot"></span> ARCADE PROTOTYPE <span class="version">v0.1</span></div>
+    </header>
+    <section class="stage" aria-label="Racing game">
+      <canvas id="game" aria-label="ASPHALT-X racing game canvas"></canvas>
+      <div class="vignette"></div>
+      <div class="hud">
+        <div class="hud-left"><div class="eyebrow">POSITION</div><div class="position"><span id="position">1</span><small>/ 4</small></div><div class="lap">LAP <b id="lap">1</b> / 3</div></div>
+        <div class="hud-right"><div class="speed"><span id="speed">000</span><small>KM/H</small></div><div class="gear">GEAR <b id="gear">1</b></div></div>
+        <div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitro-pct">100%</span></div><div class="nitro-track"><div id="nitro-fill"></div></div></div>
+      </div>
+      <div class="center-message" id="message"><div class="message-kicker">WELCOME TO THE GRID</div><h1>OWN THE<br><em>ROAD.</em></h1><p>Push your limits. Leave them behind.</p><button id="start-btn" class="primary-btn">START RACE <span>↗</span></button></div>
+      <div class="pause-layer hidden" id="pause-layer"><h2>PAUSED</h2><p>Take a breath. The road is waiting.</p><button id="resume-btn" class="primary-btn">RESUME RACE</button></div>
+      <div class="finish-layer hidden" id="finish-layer"><div class="message-kicker">RACE COMPLETE</div><h2 id="finish-title">FINISH!</h2><p id="finish-copy">You made your mark.</p><button id="restart-btn" class="primary-btn">RACE AGAIN ↻</button></div>
+      <div class="controls-hint"><span>←</span><span>STEER</span><span>→</span><i></i><span>SPACE</span><span>NITRO</span><i></i><span>P</span><span>PAUSE</span></div>
+      <div class="touch-controls"><button id="left-btn" aria-label="Steer left">‹</button><button id="nitro-btn" aria-label="Nitro">N₂O</button><button id="right-btn" aria-label="Steer right">›</button></div>
+    </section>
+    <footer class="footer"><span>ASPHALT-X <b>©</b> ORIGINAL RACING PROJECT</span><span>BUILT FOR THE THRILL <b>●</b></span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
