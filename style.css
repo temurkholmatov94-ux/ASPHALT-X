@@ -86,3 +86,24 @@ body{display:block;padding:0;background:var(--ink);color:var(--paper);font-famil
 .car-green{--glow:#08794e}.car-purple{--glow:#6330a5}.car-white{--glow:#7b91a7}
 @media(max-width:800px){.garage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.garage-grid{grid-template-columns:1fr}.car-card{min-height:205px}}
+
+/* Performance tuning workshop */
+.tuning-bay{margin-top:28px;padding:26px;border:1px solid #572334;background:linear-gradient(135deg,#151017,#0b0d12 68%);position:relative;overflow:hidden}
+.tuning-bay:before{content:"";position:absolute;right:-90px;top:-130px;width:300px;height:300px;border-radius:50%;background:#d51d4020;filter:blur(24px);pointer-events:none}
+.tuning-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;position:relative}
+.tuning-head h3{font-family:'Barlow Condensed';font-size:34px;margin:8px 0}
+.tuning-head h3 em{color:#ff405b;font-style:normal}
+.tuning-head p{font-size:12px;color:#a99fa8;margin:0}
+.tuning-selected{font-size:9px;letter-spacing:1.5px;color:#ff7185;font-weight:900}
+.tuning-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px;position:relative}
+.tuning-controls label{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#ff8291}
+.tuning-controls select{display:block;width:100%;margin-top:8px;padding:12px 9px;background:#090b10;border:1px solid #49313c;color:#f5edf0;font:600 11px Inter,Arial,sans-serif}
+.tuning-controls select:focus{outline:1px solid #f33a58;border-color:#f33a58}
+.tuning-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.tuning-stats>div{padding:14px;background:#090b10;border:1px solid #2e252e;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.tuning-stats span{width:100%;font-size:8px;letter-spacing:1.4px;color:#a89aa3;font-weight:900}
+.tuning-stats b{font:800 27px 'Barlow Condensed';color:#fff}
+.tuning-stats small{font-size:8px;color:#f15b70;font-weight:900}
+.tune-reset{margin-top:16px;padding:10px 16px;background:transparent;border:1px solid #764052;color:#f6c6cf;font-size:9px;font-weight:900;letter-spacing:1.3px;cursor:pointer}
+.tune-reset:hover{background:#6f1b30}
+@media(max-width:760px){.tuning-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.tuning-head{align-items:flex-start;flex-direction:column}.tuning-stats{grid-template-columns:repeat(2,1fr)}}
