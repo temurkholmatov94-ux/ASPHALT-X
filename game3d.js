@@ -34,14 +34,56 @@
     const railMat=mat(0x626a76,.7,.4);
     [-10,10].forEach(x=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.18,.55,520),railMat);rail.position.set(x,.25,-210);scene.add(rail)});
     const scenery=new THREE.Group();scene.add(scenery);
+    // Reusable tree assets: layered pines and fuller broadleaf canopies.
+    const barkMat=mat(0x49372d,.05,.92),barkLight=mat(0x624735,.02,.9);
+    const pineMats=[mat(0x183b35,.02,.94),mat(0x21483c,.02,.92),mat(0x2c5546,.02,.9)];
+    const leafMats=[mat(0x244b37,.02,.94),mat(0x315b3e,.02,.92),mat(0x3c6847,.02,.9)];
+    const trunkGeo=new THREE.CylinderGeometry(.12,.23,2.8,7);
+    const pineGeos=[new THREE.ConeGeometry(1.15,2.9,9),new THREE.ConeGeometry(.92,2.5,9),new THREE.ConeGeometry(.68,2.05,9)];
+    const crownGeo=new THREE.SphereGeometry(1,10,8);
+    const branchGeo=new THREE.CylinderGeometry(.055,.1,1.05,6);
+    const shadowMat=mat(0x101713,0,.98);
     for(let i=0;i<58;i++){
       const z=8-i*8.5;
       for(const side of [-1,1]){
-        const x=side*(13+(i%4)*2.4);
-        const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.3,5),mat(0x34302d));trunk.position.set(x,1.05,z);scenery.add(trunk);
-        const crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,3.7,6),mat(i%3?0x1d3432:0x273c3b));crown.position.set(x,3.4,z);scenery.add(crown);
+        const x=side*(13+(i%4)*2.4),tree=new THREE.Group();
+        tree.position.set(x,0,z);
+        const broadleaf=(i+(side===1?1:0))%4===0;
+        const trunk=new THREE.Mesh(trunkGeo,broadleaf?barkLight:barkMat);
+        trunk.position.y=1.35;tree.add(trunk);
+        if(broadleaf){
+          const crown=new THREE.Group();crown.position.y=3.25;tree.add(crown);
+          [[0,0,0,1.12],[.58,.12,.12,.78],[-.55,.08,-.08,.82],[.12,.42,-.48,.72],[-.18,.38,.48,.76]].forEach(([cx,cy,cz,s],j)=>{
+            const blob=new THREE.Mesh(crownGeo,leafMats[(i+j)%leafMats.length]);
+            blob.position.set(cx,cy,cz);blob.scale.set(s,s*.9,s);crown.add(blob);
+          });
+          for(const branchSide of [-1,1]){
+            const branch=new THREE.Mesh(branchGeo,barkMat);
+            branch.position.set(branchSide*.34,2.45,0);branch.rotation.z=branchSide*.58;tree.add(branch);
+          }
+        }else{
+          for(let tier=0;tier<3;tier++){
+            const pine=new THREE.Mesh(pineGeos[tier],pineMats[(i+tier)%pineMats.length]);
+            pine.position.y=2.45+tier*.88;tree.add(pine);
+          }
+        }
+        const shadow=new THREE.Mesh(new THREE.CircleGeometry(broadleaf?1.15:.88,10),shadowMat);
+        shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;shadow.scale.set(1,.72,1);tree.add(shadow);
+        tree.rotation.y=(i%7)*.31;tree.scale.setScalar(.82+(i%5)*.1);
+        scenery.add(tree);
       }
-      if(i%3===0){for(const side of [-1,1]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,5,6),railMat);pole.position.set(side*11,2.5,z);scenery.add(pole);const lamp=new THREE.Mesh(new THREE.BoxGeometry(.55,.12,.3),mat(0xffd8ad,.1,.2));lamp.position.set(side*11,5,z);scenery.add(lamp)}}
+      if(i%3===0){
+        for(const side of [-1,1]){
+          const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,5,8),railMat);
+          pole.position.set(side*11,2.5,z);scenery.add(pole);
+          const arm=new THREE.Mesh(new THREE.BoxGeometry(.72,.075,.09),railMat);
+          arm.position.set(side*10.72,4.93,z);scenery.add(arm);
+          const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.28),mat(0xffd8ad,.15,.22));
+          lamp.position.set(side*10.45,4.87,z);scenery.add(lamp);
+          const lampGlow=new THREE.PointLight(0xffc98d,1.4,13);
+          lampGlow.position.set(side*10.45,4.7,z);scenery.add(lampGlow);
+        }
+      }
     }
     function makeCar(color=0xe9233e){
       const root=new THREE.Group();
