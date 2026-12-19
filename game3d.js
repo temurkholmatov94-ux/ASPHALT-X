@@ -197,6 +197,8 @@
         const hood=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.88),carbon);hood.position.set(0,.91,-1.15);root.add(hood);
         const roofScoop=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.58),carbon);roofScoop.position.set(0,1.68,.1);root.add(roofScoop);
       }
+      if(custom.kit==="wide"){for(const side of [-1,1])for(const z of [-1.28,1.28]){const flare=new THREE.Mesh(new THREE.BoxGeometry(.16,.3,.82),carbon);flare.position.set(side*1.12,.61,z);root.add(flare)}const lip=new THREE.Mesh(new THREE.BoxGeometry(2.42,.07,.34),paint);lip.position.set(0,.43,-2.12);root.add(lip)}else if(custom.kit==="street"){for(const side of [-1,1]){const blade=new THREE.Mesh(new THREE.BoxGeometry(.2,.07,2.8),paint);blade.position.set(side*1.03,.38,0);root.add(blade)}}
+      root.position.y=custom.ride==="high"?.12:0;
       root.userData.wheels=wheelParts;
       return root;
     }
@@ -233,12 +235,18 @@
       tuning.tyres=Number(document.getElementById("tune-tyres")?.value||0);
       tuning.aero=Number(document.getElementById("tune-aero")?.value||0);
       tuning.paint=document.getElementById("tune-paint")?.value||"stock";
+      tuning.kit=document.getElementById("tune-kit")?.value||"factory";
+      tuning.rims=document.getElementById("tune-rims")?.value||"silver";
+      tuning.neon=document.getElementById("tune-neon")?.value||"off";
+      tuning.spoiler=document.getElementById("tune-spoiler")?.value||"standard";
+      tuning.ride=document.getElementById("tune-ride")?.value||"normal";
       refreshTunedCar();updateTuningUI();
     }
     ["tune-engine","tune-tyres","tune-aero","tune-paint"].forEach(id=>document.getElementById(id)?.addEventListener("change",applyTuning));
     document.getElementById("tune-reset")?.addEventListener("click",()=>{
       ["tune-engine","tune-tyres","tune-aero"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="0"});
       const paint=document.getElementById("tune-paint");if(paint)paint.value="stock";
+      const defaults={"tune-kit":"factory","tune-rims":"silver","tune-neon":"off","tune-spoiler":"standard","tune-ride":"normal"};Object.entries(defaults).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value});
       applyTuning();
     });
     updateTuningUI();
