@@ -63,6 +63,18 @@
       return root;
     }
     const player=makeCar(0xe9233e);player.position.set(0,0,4);scene.add(player);
+    const remoteCars=new Map();
+    window.ASPHALT_X_3D={
+      updateRemote(payload){
+        if(!payload?.playerId)return;
+        let car=remoteCars.get(payload.playerId);
+        if(!car){car=makeCar(0x22bfe8);car.scale.setScalar(.88);scene.add(car);remoteCars.set(payload.playerId,car)}
+        car.position.x=THREE.MathUtils.clamp(Number(payload.x)||0,-7,7);
+        car.position.z=-13;
+        car.position.y=0;
+      },
+      clearRemote(){for(const car of remoteCars.values())scene.remove(car);remoteCars.clear()}
+    };
     const rivals=[];
     const rivalColors=[0x22bfe8,0xd8dce5,0xa56be8,0xe6a13a,0x4bd0a0];
     function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);scene.add(c);rivals.push(c)}
@@ -115,6 +127,7 @@
         camera.lookAt(player.position.x*.28,1.1,-13);
         redLight.intensity=nitro?22:12;
         audioUpdate();
+        window.asphaltXMultiplayer?.sendState({x:playerX,speed,steer,drifting});
       }else{
         player.rotation.y=Math.sin(now*.00055)*.025;
         camera.lookAt(0,1,-13);
