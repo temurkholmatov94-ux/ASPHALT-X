@@ -361,3 +361,11 @@ body{background:#050507}
  .hero-art{min-height:230px;margin-top:4px;background-position:56% center;border-radius:5px}
  .hero-art:after{background:linear-gradient(0deg,rgba(8,8,10,.45),transparent 48%),linear-gradient(90deg,rgba(8,8,10,.16),transparent 55%)}
 }
+
+/* Explicit hero image element: reliable visible car on mobile and desktop */
+.hero-art{display:block;min-height:430px;overflow:hidden;position:relative;background:#10070b;border:1px solid #38101c}
+.hero-car-photo{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 56%;opacity:1;filter:saturate(1.16) contrast(1.06);z-index:0}
+.hero-art:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#08080a 0%,#08080a22 26%,transparent 60%),linear-gradient(0deg,#08080a88,transparent 40%)}
+.hero-art:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 65px #08080b88,inset 0 -35px 55px #08080b66}
+@media(max-width:900px){.hero-art{min-height:330px;margin-top:10px}}
+@media(max-width:560px){.hero-art{min-height:245px;margin-top:8px}.hero-car-photo{object-position:58% center}}
