@@ -68,6 +68,7 @@
 
       <section class="section-block" id="garage">
         <div class="section-heading"><div><div class="eyebrow">THE GARAGE</div><h2>CHOOSE YOUR<br><em>WEAPON.</em></h2></div><p>Three machines. Three distinct driving characters. Find the one that matches your instinct and take control of the asphalt.</p></div>
+        <div class="garage-showroom"><div class="showroom-copy"><span class="eyebrow">LIVE 3D SHOWROOM</span><h3 id="showroom-name">VORTEX GT</h3><p id="showroom-spec">YOUR SELECTED MACHINE · STOCK BUILD</p><div class="showroom-hint">SELECT A CAR · CUSTOMIZE IT BELOW</div></div><div class="showroom-visual"><canvas id="garage-preview" aria-label="Live 3D preview of selected car"></canvas><span class="showroom-tag">ASPHALT-X / GARAGE 01</span></div></div>
         <div class="car-grid garage-grid">
           <article class="car-card car-red selected" data-car="vortex" tabindex="0" role="button" aria-pressed="true"><div class="car-number">01</div><div class="car-silhouette">V</div><div class="car-info"><h3>VORTEX GT</h3><span>ALL-ROUND SUPERCAR</span><p>Balanced speed, grip and control.</p><small>TOP SPEED 280 · HANDLING 88</small></div><div class="card-arrow">↗</div></article>
           <article class="car-card car-blue" data-car="pulse" tabindex="0" role="button" aria-pressed="false"><div class="car-number">02</div><div class="car-silhouette">P</div><div class="car-info"><h3>PULSE R</h3><span>HYPER ACCELERATION</span><p>Explosive launch and rapid response.</p><small>TOP SPEED 265 · HANDLING 82</small></div><div class="card-arrow">↗</div></article>
@@ -127,7 +128,7 @@
     <footer class="site-footer" id="about"><div class="footer-brand"><span class="brand-mark">X</span><div><b>ASPHALT-X</b><small>BUILT FOR RACERS. MADE TO WIN.</small></div></div><div class="footer-links"><a href="#garage">GARAGE</a><a href="#tracks">TRACKS</a><a href="#technology">TECHNOLOGY</a><a href="#race">PLAY NOW</a></div><div class="footer-copy">AN ORIGINAL RACING PROJECT<br>© 2026 ASPHALT-X. ALL RIGHTS RESERVED.</div></footer>
   </div>
   <script src="game.js"></script>
-  <script type="module" src="game3d.js?v=garage2"></script>
+  <script type="module" src="game3d.js?v=showroom1"></script>
   <script type="module" src="multiplayer.js"></script>
   <script>
     document.getElementById('menu-toggle').addEventListener('click',function(){document.querySelector('.site-header').classList.toggle('menu-open')});
