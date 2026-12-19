@@ -245,12 +245,19 @@
       };
       if(loadedCarAssets.has(url)){install(loadedCarAssets.get(url));return}
       if(failedCarAssets.has(url))return;
+      console.info("[ASPHALT-X] Loading real GLB:",style,url);
       gltfLoader.load(url,gltf=>{
         loadedCarAssets.set(url,gltf.scene);
+        console.info("[ASPHALT-X] GLB loaded:",style,"scenes:",gltf.scenes?.length);
         install(gltf.scene);
-      },undefined,error=>{
+        if(root.userData.realModel) window.dispatchEvent(new CustomEvent("asphalt-car-model",{detail:{status:"loaded",style}}));
+        else console.error("[ASPHALT-X] GLB loaded but install did not attach:",style);
+      },event=>{
+        if(event.total) console.info("[ASPHALT-X] GLB progress:",style,Math.round(event.loaded/event.total*100)+"%");
+      },error=>{
         failedCarAssets.add(url);
-        console.error("ASPHALT-X failed to load real vehicle:",style,url,error);
+        console.error("[ASPHALT-X] GLB LOAD FAILED:",style,url,error);
+        window.dispatchEvent(new CustomEvent("asphalt-car-model",{detail:{status:"error",style,message:String(error)}}));
       });
     }
     let selectedCar=carProfiles.vortex;
