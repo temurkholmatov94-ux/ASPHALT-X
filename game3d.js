@@ -18,7 +18,7 @@
     scene.background=new THREE.Color(0x18263b);
     scene.fog=new THREE.FogExp2(0x18263b,.0031);
     const camera=new THREE.PerspectiveCamera(70,stage.clientWidth/stage.clientHeight,.1,500);
-    camera.position.set(0,4.35,9.7);
+    camera.position.set(0,5.15,14.2);
     const hemi=new THREE.HemisphereLight(0xc7ddff,0x25202b,2.35);scene.add(hemi);
     const sun=new THREE.DirectionalLight(0xffdfc4,3.0);sun.position.set(-18,32,12);scene.add(sun);
     const fill=new THREE.DirectionalLight(0x638dff,.48);fill.position.set(20,12,-30);scene.add(fill);
@@ -246,16 +246,16 @@
         }
         if(crashFlash>0){crashFlash=Math.max(0,crashFlash-dt);redLight.intensity=38+crashFlash*22;}
 
-        camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.18,3.8,dt);
-        camera.position.y=THREE.MathUtils.damp(camera.position.y,4.35+(drifting?.22:0),3.4,dt);
-        camera.lookAt(player.position.x*.2,.85,-14);
+        camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.14,3.8,dt);
+        camera.position.y=THREE.MathUtils.damp(camera.position.y,5.15+(drifting?.28:0),3.4,dt);
+        camera.lookAt(player.position.x*.16,1.0,-7.5);
         redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
-        camera.position.z=THREE.MathUtils.damp(camera.position.z,nitro?10.1:9.2,3,dt);
+        camera.position.z=THREE.MathUtils.damp(camera.position.z,nitro?15.2:14.2,3,dt);
         audioUpdate();
         window.asphaltXMultiplayer?.sendState({x:playerX,speed,steer,drifting});
       }else{
         player.rotation.y=Math.sin(now*.00055)*.025;
-        camera.lookAt(0,.85,-14);
+        camera.lookAt(0,1,-7.5);
         audioUpdate();
       }
       renderer.render(scene,camera);
