@@ -207,3 +207,125 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
  .mobile-dock b{font-size:20px;color:#ff405b;line-height:1.2}
  .site-footer{padding-bottom:25px}.stage{aspect-ratio:4/5;min-height:500px}
 }
+
+/* PHOTO-LED SHOWROOM REDESIGN — reference-matched layout */
+body{background:#050507}
+.site-wrap{max-width:1600px;background:#050507}
+.site-header{height:72px;padding:0 clamp(18px,3.2vw,48px);grid-template-columns:1fr auto 1fr;background:rgba(5,5,7,.96)}
+.site-header>.brand{grid-column:1;grid-row:1;justify-self:start;gap:7px;font-size:clamp(19px,2vw,26px);letter-spacing:1.5px}
+.brand-mark{display:none}
+.site-header>.brand:before{content:"";width:54px;height:30px;display:block;background:linear-gradient(145deg,#ff3c4f,#b20c2c);clip-path:polygon(0 0,100% 0,84% 100%,0 100%);box-shadow:0 0 20px #ed1c3d66}
+.nav-left{grid-column:2;grid-row:1;justify-self:center;gap:clamp(13px,2vw,28px)}
+.nav-right{grid-column:3;grid-row:1;justify-self:end;gap:clamp(10px,1.6vw,22px)}
+.nav a{font-size:9px;letter-spacing:1px}
+.nav-play{padding:10px 14px!important;border-radius:3px}
+.hero{min-height:430px;grid-template-columns:.72fr 1.28fr;padding:48px clamp(24px,4.5vw,68px) 60px;background:#08080a;overflow:hidden}
+.hero:before{opacity:.14;background:repeating-linear-gradient(135deg,transparent 0 60px,#8e1326 61px,#8e1326 62px,transparent 63px 125px)}
+.hero-copy{max-width:420px}
+.hero .eyebrow{font-size:9px}
+.hero h1{font-size:clamp(58px,6.2vw,86px);line-height:.86;letter-spacing:-1.5px;margin:20px 0 14px}
+.hero-copy>p{max-width:350px;font-size:12px;line-height:1.65}
+.hero-actions{margin-top:22px;gap:10px}
+.btn{padding:13px 17px;font-size:9px;border-radius:3px;clip-path:none}
+.btn-primary{background:linear-gradient(100deg,#f21d3b,#b20f2d);box-shadow:0 0 22px #f21d3b55}
+.btn-ghost{border:1px solid #716168;background:#101014}
+.hero-note{margin-top:26px}
+.hero-art{min-height:340px;position:relative;background-image:linear-gradient(90deg,#08080a 0%,#08080a00 22%,#08080a00 80%,#08080a22),url("https://likeapic.com/files/5918/red-toyota-supra-gr-in-night-garage_5120x2880_likeapic.com.jpg");background-size:cover;background-position:center 54%;border-radius:2px;filter:saturate(1.12)}
+.hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08080a 0%,transparent 24%,transparent 80%,#08080a44),linear-gradient(90deg,#08080a55,transparent 35%);pointer-events:none}
+.hero-word,.hero-glow,.hero-orbit,.art-caption{display:none}
+.hero-bottomline{bottom:17px;font-size:7px}
+.category-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:10px clamp(14px,2vw,24px) 30px}
+.category-tile{height:130px;min-height:130px;padding:13px 14px;border-radius:7px;justify-content:flex-end;background-size:cover;background-position:center}
+.category-tile:before{transform:none;background:linear-gradient(0deg,#050507f0 0%,#05050750 58%,#05050720)}
+.category-tile span{position:relative;z-index:1;font-size:7px}
+.category-tile b{position:relative;z-index:1;font-size:22px;margin-top:8px}
+.category-tile small{position:relative;z-index:1;font-size:8px}
+.category-tile i{z-index:1;bottom:12px;right:12px}
+.cat-super{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://darleypeliculas.com.br/assets/gallery-6-nUSTZNnd.jpg")}
+.cat-drift{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://www.xtrafondos.com/wallpapers/porsche-rojo-5185.jpg")}
+.cat-track{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://www.hdcarwallpapers.com/download/mso_mclaren_765lt_spider_8k-2560x1440.jpg")}
+.cat-night{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://thearsenale.com/cdn/shop/articles/ryft-upgrades-the-ferrari-sf90-competition-coupe-555630.jpg?v=1704596434")}
+.section-block{padding:36px clamp(14px,2vw,26px) 50px}
+.section-heading{margin-bottom:18px;align-items:center}
+.section-heading h2{font-size:clamp(34px,4vw,50px);line-height:.9;margin:8px 0 0}
+.section-heading>p{font-size:10px;max-width:300px}
+.garage-showroom{display:none!important}
+.garage-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.car-card{height:220px;min-height:220px;padding:0;border:1px solid #3b3438;border-radius:7px;clip-path:none;background:#111;overflow:hidden}
+.car-card:before{inset:0;height:100%;opacity:1;background-size:cover;background-position:center 45%;border-radius:inherit}
+.car-card:after{content:"♡";position:absolute;top:10px;right:12px;color:white;font-size:21px;z-index:2;text-shadow:0 1px 6px #000}
+.car-red:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://likeapic.com/files/5918/red-toyota-supra-gr-in-night-garage_5120x2880_likeapic.com.jpg")}
+.car-blue:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://www.kaixinlighting.com.cn/images/video-thumb2.jpg")}
+.car-gold:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://www.hdcarwallpapers.com/download/mso_mclaren_765lt_spider_8k-2560x1440.jpg")}
+.car-green:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://www.xtrafondos.com/wallpapers/porsche-rojo-5185.jpg")}
+.car-purple:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://darleypeliculas.com.br/assets/gallery-6-nUSTZNnd.jpg")}
+.car-white:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://thearsenale.com/cdn/shop/articles/ryft-upgrades-the-ferrari-sf90-competition-coupe-555630.jpg?v=1704596434")}
+.car-number,.car-silhouette{display:none}
+.car-info{left:12px;right:12px;bottom:12px;z-index:2}
+.car-info h3{font-size:22px;margin-bottom:3px}
+.car-info span{font-size:7px}
+.car-info p{font-size:8px;margin:4px 0}
+.car-info small{font-size:7px;margin-top:5px}
+.card-arrow{display:none}
+.car-card.selected{border-color:#ff2948;box-shadow:0 0 0 1px #ff2948,0 0 18px #ff294833}
+.accessory-showcase{padding:8px clamp(14px,2vw,26px) 28px}
+.accessory-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.accessory-heading h3{font:900 clamp(22px,3vw,32px)/1 'Barlow Condensed';margin:0;letter-spacing:.5px}
+.accessory-heading h3 em{color:#ff2948;font-style:normal}
+.accessory-heading p{font-size:9px;color:#a99fa4;margin:5px 0 0}
+.accessory-heading>a{font-size:8px;color:#eee;text-decoration:none;font-weight:900;letter-spacing:1px}
+.accessory-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.accessory-item{height:112px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #40383d;border-radius:7px;text-decoration:none;color:#fff;background:linear-gradient(0deg,#050507f2,transparent 70%),radial-gradient(ellipse at 50% 20%,#70202d,#111116 75%);background-size:cover;background-position:center;transition:transform .2s,border-color .2s}
+.accessory-item:hover{transform:translateY(-3px);border-color:#ff405b}
+.accessory-item b{font:800 16px 'Barlow Condensed';letter-spacing:.4px}
+.accessory-item small{font-size:8px;color:#d0c6cb;margin-top:3px}
+.wheel{background-image:linear-gradient(0deg,#050507f5,transparent 85%),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&q=80")}
+.turbo{background-image:linear-gradient(0deg,#050507f5,transparent 85%),url("https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=700&q=80")}
+.aero{background-image:linear-gradient(0deg,#050507f5,transparent 85%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700&q=80")}
+.neon-light{background-image:linear-gradient(0deg,#050507f5,transparent 85%),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=700&q=80")}
+.seats{background-image:linear-gradient(0deg,#050507f5,transparent 85%),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&q=80")}
+.promo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 clamp(14px,2vw,26px) 34px}
+.promo-card{min-height:128px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;border:1px solid #393238;border-radius:7px;text-decoration:none;color:#fff;background:linear-gradient(90deg,#08080af0,#08080a60),url("https://likeapic.com/files/5918/red-toyota-supra-gr-in-night-garage_5120x2880_likeapic.com.jpg") center/cover}
+.promo-card b{font:900 21px 'Barlow Condensed';font-style:italic}
+.promo-card span{font-size:9px;color:#e1d9dd;max-width:250px}
+.promo-card strong{align-self:flex-start;margin-top:5px;padding:7px 11px;border-radius:20px;background:#b81230;font-size:8px;letter-spacing:.6px}
+.online-promo{background-image:linear-gradient(90deg,#08080af0,#08080a60),url("https://www.xtrafondos.com/wallpapers/porsche-rojo-5185.jpg")}
+.track-promo{background-image:linear-gradient(90deg,#08080af0,#08080a60),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=80")}
+.tuning-bay{margin:16px clamp(14px,2vw,26px) 0}
+.tracks-section{padding-top:45px}
+.race-section{padding:54px clamp(14px,2vw,26px) 75px}
+.mobile-dock{display:none}
+@media(max-width:900px){
+ .site-header{height:64px;display:flex;justify-content:space-between}
+ .site-header>.brand{order:0}.menu-toggle{display:block;order:3}
+ .nav{display:none;position:absolute;left:0;right:0;top:64px;padding:15px;background:#09090bf5}
+ .nav-left{top:64px}.nav-right{top:112px}
+ .menu-open .nav{display:flex;justify-content:center;flex-wrap:wrap}
+ .hero{grid-template-columns:1fr;padding:36px 22px 48px}
+ .hero-art{min-height:280px;margin-top:14px;background-position:center}
+ .hero-copy{max-width:520px}
+ .category-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .garage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ body{padding-bottom:66px}
+ .hero{padding:32px 16px 42px}.hero h1{font-size:58px}
+ .hero-art{min-height:210px;background-position:58% center}
+ .category-strip{gap:7px;padding:8px 9px 20px}
+ .category-tile{height:100px;min-height:100px;padding:9px}
+ .category-tile b{font-size:19px}.category-tile small{font-size:7px}
+ .section-block{padding:30px 10px 38px}
+ .section-heading{display:block}.section-heading>p{margin-top:10px}
+ .garage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .car-card{height:170px;min-height:170px}
+ .car-info{left:8px;right:8px;bottom:8px}
+ .car-info h3{font-size:18px}.car-info p{font-size:7px}.car-info small{font-size:6px}
+ .accessory-showcase{padding:4px 10px 20px}
+ .accessory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .accessory-item{height:94px}.accessory-item:last-child{grid-column:span 2}
+ .promo-grid{grid-template-columns:1fr;padding:0 10px 24px}
+ .promo-card{min-height:110px}
+ .mobile-dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#170a0fef,#08080bf9);border-top:1px solid #7a263b;box-shadow:0 -10px 30px #0009}
+ .mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#c9c0c4;font-size:7px;letter-spacing:.7px;font-weight:800}
+ .mobile-dock b{font-size:20px;color:#ff405b;line-height:1.2}
+}
