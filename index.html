@@ -3,38 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080b12">
-  <meta name="description" content="ASPHALT-X — an original high-speed arcade racing prototype.">
-  <title>ASPHALT-X | Arcade Racing</title>
+  <meta name="theme-color" content="#070708">
+  <meta name="description" content="ASPHALT-X — engineered for domination. Choose your machine and own the road.">
+  <title>ASPHALT-X | Engineered for Domination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="game-shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="ASPHALT-X home"><span class="brand-mark">X</span><span>ASPHALT<span class="brand-dash">-</span>X</span></a>
-      <div class="top-meta"><span class="live-dot"></span> ARCADE PROTOTYPE <span class="version">v0.1</span></div>
+  <div class="site-wrap">
+    <header class="site-header">
+      <button class="menu-toggle" aria-label="Toggle menu" id="menu-toggle">☰</button>
+      <nav class="nav nav-left"><a href="#home">HOME</a><a href="#garage">GARAGE</a><a href="#technology">TECHNOLOGY</a></nav>
+      <a class="brand" href="#home" aria-label="ASPHALT-X home"><span class="brand-mark">X</span><span>ASPHALT<span class="brand-dash">-</span>X</span></a>
+      <nav class="nav nav-right"><a href="#tracks">TRACKS</a><a href="#race">PLAY</a><a href="#about">ABOUT</a><a class="nav-play" href="#race">ENTER RACE ↗</a></nav>
     </header>
-    <section class="stage" aria-label="Racing game">
-      <canvas id="game" aria-label="ASPHALT-X racing game canvas"></canvas>
-      <div class="vignette"></div>
-      <div class="hud">
-        <div class="hud-left"><div class="eyebrow">POSITION</div><div class="position"><span id="position">1</span><small>/ 4</small></div><div class="lap">LAP <b id="lap">1</b> / 3</div></div>
-        <div class="hud-right"><div class="speed"><span id="speed">000</span><small>KM/H</small></div><div class="gear">GEAR <b id="gear">1</b></div></div>
-        <div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitro-pct">100%</span></div><div class="nitro-track"><div id="nitro-fill"></div></div></div>
-      </div>
-      <div class="center-message" id="message"><div class="message-kicker">ASPHALT-X RACING SERIES</div><h1>OWN THE<br><em>ROAD.</em></h1><p>Choose your machine and destination.</p>
-        <div class="garage-selectors">
-          <label>YOUR CAR<select id="car-select"><option value="crimson">Vortex GT · Balanced</option><option value="electric">Pulse R · Acceleration</option><option value="gold">Apex RS · Top speed</option></select></label>
-          <label>RACE LOCATION<select id="track-select"><option value="sunset">Coastal Sunset</option><option value="night">Neon Night</option><option value="desert">Desert Run</option></select></label>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> PRECISION. POWER. PERFECTION.</div>
+          <h1>ENGINEERED<br>FOR <em>DOMINATION.</em></h1>
+          <p>High-performance machines and unforgiving circuits, built for those who live for the redline. Your road. Your rules. No limits.</p>
+          <div class="hero-actions"><a class="btn btn-primary" href="#race">PLAY THE GAME <b>↗</b></a><a class="btn btn-ghost" href="#garage">EXPLORE GARAGE</a></div>
+          <div class="hero-note"><span class="pulse"></span> THE RACING SERIES STARTS HERE</div>
         </div>
-        <button id="start-btn" class="primary-btn">START RACE <span>↗</span></button></div>
-      <div class="pause-layer hidden" id="pause-layer"><h2>PAUSED</h2><p>Take a breath. The road is waiting.</p><button id="resume-btn" class="primary-btn">RESUME RACE</button></div>
-      <div class="finish-layer hidden" id="finish-layer"><div class="message-kicker">RACE COMPLETE</div><h2 id="finish-title">FINISH!</h2><p id="finish-copy">You made your mark.</p><button id="restart-btn" class="primary-btn">RACE AGAIN ↻</button></div>
-      <div class="controls-hint"><span>←</span><span>STEER</span><span>→</span><i></i><span>SPACE</span><span>NITRO</span><i></i><span>P</span><span>PAUSE</span></div>
-      <div class="touch-controls"><button id="left-btn" aria-label="Steer left">‹</button><button id="nitro-btn" aria-label="Nitro">N₂O</button><button id="right-btn" aria-label="Steer right">›</button></div>
-    </section>
-    <footer class="footer"><span>ASPHALT-X <b>©</b> ORIGINAL RACING PROJECT</span><span>BUILT FOR THE THRILL <b>●</b></span></footer>
-  </main>
+        <div class="hero-art" aria-label="Original illustrated performance racing car">
+          <div class="hero-glow"></div><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+          <div class="hero-word">ASPHALT<br><b>X</b></div>
+          <svg class="hero-car" viewBox="0 0 900 440" role="img" aria-label="Sleek red and black racing supercar illustration">
+            <defs><linearGradient id="bodyPaint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55565b"/><stop offset=".38" stop-color="#111216"/><stop offset=".7" stop-color="#292a30"/><stop offset="1" stop-color="#050506"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b515b"/><stop offset="1" stop-color="#090a0d"/></linearGradient><filter id="redGlow"><feGaussianBlur stdDeviation="7"/></filter></defs>
+            <ellipse cx="465" cy="365" rx="355" ry="28" fill="#f20c27" opacity=".28" filter="url(#redGlow)"/>
+            <path d="M75 300 L126 253 Q177 226 258 211 L350 151 Q399 121 511 133 L623 165 Q699 181 766 229 L838 267 L858 312 L820 340 L113 340 L54 321Z" fill="url(#bodyPaint)" stroke="#8b1728" stroke-width="3"/>
+            <path d="M269 210 L365 151 Q411 127 507 143 L605 174 L674 226 L499 221 L390 220Z" fill="url(#glass)" stroke="#777981" stroke-width="3"/>
+            <path d="M386 219 L498 220 L605 174 L674 226 L622 241 L310 240Z" fill="#090a0d" stroke="#292b31" stroke-width="3"/>
+            <path d="M91 291 L205 265 L320 267 L278 293 L105 315Z" fill="#0b0c0f" stroke="#5c6068" stroke-width="3"/>
+            <path d="M679 235 L785 256 L837 283 L818 301 L690 278Z" fill="#17181d" stroke="#777" stroke-width="2"/>
+            <path d="M104 300 L220 284 L267 289 L212 303 L95 314Z" fill="#f31b38" opacity=".95"/>
+            <path d="M702 260 L804 277 L830 292 L793 291 L700 276Z" fill="#ff334c"/>
+            <path d="M300 245 L622 245 L680 266 L270 266Z" fill="#07080a" stroke="#4a4b51" stroke-width="2"/>
+            <path d="M353 157 L388 134 L509 145 L573 166" fill="none" stroke="#a5a6ab" stroke-opacity=".4" stroke-width="3"/>
+            <path d="M122 328 L828 328" stroke="#ff263f" stroke-width="3" opacity=".8"/>
+            <g fill="#050506" stroke="#62636a" stroke-width="6"><ellipse cx="245" cy="326" rx="69" ry="81"/><ellipse cx="693" cy="326" rx="70" ry="81"/></g>
+            <g fill="#181a20" stroke="#b5b6bb" stroke-width="3"><circle cx="245" cy="326" r="42"/><circle cx="693" cy="326" r="42"/></g>
+            <g stroke="#777a82" stroke-width="7"><path d="M245 285V367 M204 326H286 M216 297L274 355 M274 297L216 355"/><path d="M693 285V367 M652 326H734 M664 297L722 355 M722 297L664 355"/></g>
+            <path d="M570 164 L720 193 L791 236 L750 228 L672 201Z" fill="#1d1e23" stroke="#9b1b2d" stroke-width="3"/>
+            <path d="M715 192 L813 198 L826 207 L738 211Z" fill="#111216" stroke="#6d1726" stroke-width="4"/>
+            <path d="M113 318 L203 310 M718 308 L819 318" stroke="#f7e9e8" stroke-width="4" opacity=".7"/>
+            <path d="M280 343 L655 343" stroke="#f31635" stroke-width="2" opacity=".65"/>
+          </svg>
+          <div class="art-caption"><span>01 / THE MACHINE</span><span>BUILT TO BREAK LIMITS</span></div>
+        </div>
+        <div class="hero-bottomline"><span>01 — UNLEASH THE DRIVE</span><span>SCROLL TO EXPLORE ↓</span></div>
+      </section>
+
+      <section class="feature-strip" id="technology">
+        <article><span class="feature-icon">✦</span><strong>100%</strong><small>PURE ADRENALINE</small></article>
+        <article><span class="feature-icon">⌁</span><strong>ULTRA</strong><small>RESPONSIVE HANDLING</small></article>
+        <article><span class="feature-icon">△</span><strong>NITRO</strong><small>INSTANT BOOST POWER</small></article>
+        <article><span class="feature-icon">⌖</span><strong>TRACK</strong><small>BUILT TO CHALLENGE</small></article>
+      </section>
+
+      <section class="section-block" id="garage">
+        <div class="section-heading"><div><div class="eyebrow">THE GARAGE</div><h2>CHOOSE YOUR<br><em>WEAPON.</em></h2></div><p>Three machines. Three distinct driving characters. Find the one that matches your instinct and take control of the asphalt.</p></div>
+        <div class="car-grid">
+          <article class="car-card car-red"><div class="car-number">01</div><div class="car-silhouette">V</div><div class="car-info"><h3>VORTEX GT</h3><span>BALANCED PERFORMANCE</span><p>Precision control. A machine made for every corner.</p></div><div class="card-arrow">↗</div></article>
+          <article class="car-card car-blue"><div class="car-number">02</div><div class="car-silhouette">P</div><div class="car-info"><h3>PULSE R</h3><span>RAPID ACCELERATION</span><p>Explosive launch and instant response.</p></div><div class="card-arrow">↗</div></article>
+          <article class="car-card car-gold"><div class="car-number">03</div><div class="car-silhouette">A</div><div class="car-info"><h3>APEX RS</h3><span>MAXIMUM TOP SPEED</span><p>Built to dominate the longest straights.</p></div><div class="card-arrow">↗</div></article>
+        </div>
+      </section>
+
+      <section class="section-block tracks-section" id="tracks">
+        <div class="section-heading"><div><div class="eyebrow">THE DESTINATIONS</div><h2>NO TWO ROADS<br>ARE <em>THE SAME.</em></h2></div><p>From the last light on the coast to neon-soaked streets and open desert roads, every route brings a new challenge.</p></div>
+        <div class="track-grid"><article class="track-card sunset"><span>01 / COASTAL SUNSET</span><b>CHASE THE LAST LIGHT</b></article><article class="track-card neon"><span>02 / NEON NIGHT</span><b>RULE THE DARK</b></article><article class="track-card desert"><span>03 / DESERT RUN</span><b>OWN THE OPEN ROAD</b></article></div>
+      </section>
+
+      <section class="race-section" id="race">
+        <div class="race-heading"><div class="eyebrow">THE GRID IS YOURS</div><h2>READY TO <em>RACE?</em></h2><p>Select your car and track, then take the wheel.</p></div>
+        <section class="stage" aria-label="ASPHALT-X playable racing game">
+          <canvas id="game" aria-label="ASPHALT-X racing game canvas"></canvas><div class="vignette"></div>
+          <div class="hud"><div class="hud-left"><div class="eyebrow">POSITION</div><div class="position"><span id="position">1</span><small>/ 4</small></div><div class="lap">LAP <b id="lap">1</b> / 3</div></div><div class="hud-right"><div class="speed"><span id="speed">000</span><small>KM/H</small></div><div class="gear">GEAR <b id="gear">1</b></div></div><div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitro-pct">100%</span></div><div class="nitro-track"><div id="nitro-fill"></div></div></div></div>
+          <div class="center-message" id="message"><div class="message-kicker">ASPHALT-X RACING SERIES</div><h1>OWN THE<br><em>ROAD.</em></h1><p>Choose your machine and destination.</p><div class="garage-selectors"><label>YOUR CAR<select id="car-select"><option value="crimson">Vortex GT · Balanced</option><option value="electric">Pulse R · Acceleration</option><option value="gold">Apex RS · Top speed</option></select></label><label>RACE LOCATION<select id="track-select"><option value="sunset">Coastal Sunset</option><option value="night">Neon Night</option><option value="desert">Desert Run</option></select></label></div><button id="start-btn" class="primary-btn">START RACE <span>↗</span></button></div>
+          <div class="pause-layer hidden" id="pause-layer"><h2>PAUSED</h2><p>Take a breath. The road is waiting.</p><button id="resume-btn" class="primary-btn">RESUME RACE</button></div>
+          <div class="finish-layer hidden" id="finish-layer"><div class="message-kicker">RACE COMPLETE</div><h2 id="finish-title">FINISH!</h2><p id="finish-copy">You made your mark.</p><button id="restart-btn" class="primary-btn">RACE AGAIN ↻</button></div>
+          <div class="controls-hint"><span>←</span><span>STEER</span><span>→</span><i></i><span>SPACE</span><span>NITRO</span><i></i><span>P</span><span>PAUSE</span></div>
+          <div class="touch-controls"><button id="left-btn" aria-label="Steer left">‹</button><button id="nitro-btn" aria-label="Nitro">N₂O</button><button id="right-btn" aria-label="Steer right">›</button></div>
+        </section>
+      </section>
+    </main>
+    <footer class="site-footer" id="about"><div class="footer-brand"><span class="brand-mark">X</span><div><b>ASPHALT-X</b><small>BUILT FOR RACERS. MADE TO WIN.</small></div></div><div class="footer-links"><a href="#garage">GARAGE</a><a href="#tracks">TRACKS</a><a href="#technology">TECHNOLOGY</a><a href="#race">PLAY NOW</a></div><div class="footer-copy">AN ORIGINAL RACING PROJECT<br>© 2026 ASPHALT-X. ALL RIGHTS RESERVED.</div></footer>
+  </div>
   <script src="game.js"></script>
+  <script>
+    document.getElementById('menu-toggle').addEventListener('click',function(){document.querySelector('.site-header').classList.toggle('menu-open')});
+  </script>
 </body>
 </html>
