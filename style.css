@@ -54,3 +54,10 @@ body{display:block;padding:0;background:var(--ink);color:var(--paper);font-famil
 .touch-controls #brake-btn{background:#1a202bd9}
 .touch-controls #nitro-btn{background:#062b3bd9}
 @media(max-width:650px){.touch-controls{bottom:14px;gap:6px;padding:0 10px}.touch-controls button{flex-basis:45px;width:45px;height:48px}.touch-controls .pedal-btn{max-width:68px;height:42px;font-size:8px}.stage{padding-bottom:0}}
+
+/* Lightweight real-time 3D racing layer */
+.stage{isolation:isolate}
+#game3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.stage.has-3d #game{display:none!important}
+.stage.has-3d .vignette{z-index:1}
+.stage.has-3d .hud,.stage.has-3d .controls-hint,.stage.has-3d .touch-controls{z-index:3}
