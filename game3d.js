@@ -116,8 +116,8 @@
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
     document.getElementById("pause-layer")?.addEventListener("transitionend",()=>{if(!document.getElementById("pause-layer").classList.contains("hidden"))active=false});
-    window.addEventListener("keydown",e=>{pressed[e.code]=true;if(e.code==="ArrowUp"||e.code==="ArrowDown"||e.code==="ArrowLeft"||e.code==="ArrowRight"||e.code==="Space")startAudio()});
-    window.addEventListener("keyup",e=>pressed[e.code]=false);
+    window.addEventListener("keydown",e=>{const code=e.code||({ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight"}[e.key]);if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(code))e.preventDefault();pressed[code]=true;if(code==="ArrowUp"||code==="ArrowDown"||code==="ArrowLeft"||code==="ArrowRight"||code==="Space")startAudio()},{capture:true});
+    window.addEventListener("keyup",e=>{pressed[e.code]=false;pressed[e.key]=false},{capture:true});
     window.addEventListener("blur",()=>{Object.keys(pressed).forEach(k=>pressed[k]=false)});
     const controls=[["left-btn","ArrowLeft"],["right-btn","ArrowRight"],["gas-btn","ArrowUp"],["brake-btn","ArrowDown"],["nitro-btn","Space"]];
     controls.forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;el.addEventListener("pointerdown",()=>{pressed[key]=true;startAudio()});["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,()=>pressed[key]=false))});
@@ -134,8 +134,8 @@
         speed=Math.max(0,Math.min(280,speed+(gas?95:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
         steer=(pressed.ArrowLeft||pressed.KeyA?-1:0)+(pressed.ArrowRight||pressed.KeyD?1:0);
         drifting=(pressed.KeyX||pressed.KeyC)&&Math.abs(steer)>0&&speed>70;
-        playerX=THREE.MathUtils.clamp(playerX+steer*dt*(3.2+(drifting?1.8:0)),-6.7,6.7);
-        player.position.x=THREE.MathUtils.damp(player.position.x,playerX,.11,dt);
+        playerX=THREE.MathUtils.clamp(playerX+steer*dt*(5.8+(drifting?2.4:0)),-7.1,7.1);
+        player.position.x=THREE.MathUtils.damp(player.position.x,playerX,12,dt);
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.22:.09),7,dt);
         player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*(drifting?.2:.07),6,dt);
         const wheelSpin=speed*dt*.075;
