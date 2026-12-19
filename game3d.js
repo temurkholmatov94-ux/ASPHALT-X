@@ -100,7 +100,7 @@
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
     let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,engineCtx=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null;
-    let crashFlash=0,crashShake=0,crashSpin=0;
+    let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;\n    const sparks=[];\n    function burstSparks(x,z,side){for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.045,5,5),new THREE.MeshBasicMaterial({color:i%3?0xffc45c:0xffffff}));m.position.set(x+(Math.random()-.5)*.8,.65+Math.random()*.8,z);scene.add(m);sparks.push({mesh:m,vx:side*(1+Math.random()*4)+(Math.random()-.5)*2,vy:1+Math.random()*3,vz:(Math.random()-.5)*5,life:.35+Math.random()*.35})}}
     const pressed={};
     function startAudio(){
       if(engineCtx){if(engineCtx.state==="suspended")engineCtx.resume();return}
@@ -112,7 +112,7 @@
       squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=780;squealGain.gain.value=.0001;squealOsc.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
     }
     function audioUpdate(){if(!engineCtx)return;const t=engineCtx.currentTime;engineOsc.frequency.setTargetAtTime(48+speed*1.08,t,.08);engineGain.gain.setTargetAtTime(active?.045:.0001,t,.12);squealGain.gain.setTargetAtTime(drifting&&speed>65?.025:.0001,t,.08);squealOsc.frequency.setTargetAtTime(700+Math.abs(steer)*220,t,.1)}
-    function begin(){active=true;startAudio();speed=0;playerX=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
+    function begin(){active=true;startAudio();speed=0;playerX=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
@@ -137,10 +137,10 @@
         speed=Math.max(0,Math.min(280,speed+(gas?95:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
         steer=(pressed.ArrowLeft||pressed.KeyA?-1:0)+(pressed.ArrowRight||pressed.KeyD?1:0);
         drifting=(pressed.KeyX||pressed.KeyC)&&Math.abs(steer)>0&&speed>70;
-        playerX=THREE.MathUtils.clamp(playerX+steer*dt*(8.5+(drifting?3:0)),-8,8);
+        playerImpactVX*=Math.exp(-3.4*dt);\n        playerImpactYaw*=Math.exp(-4.2*dt);\n        playerX=THREE.MathUtils.clamp(playerX+(steer*dt*(8.5+(drifting?3:0)))+playerImpactVX*dt,-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,12,dt);
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.22:.09),7,dt);
-        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*(drifting?.2:.07),6,dt);
+        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*(drifting?.2:.07)+playerImpactYaw,6,dt);
         const wheelSpin=speed*dt*.075;
         player.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin);
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
@@ -165,7 +165,7 @@
           // Player-vs-rival overlap: separate both cars, transfer impact momentum.
           const dx=r.position.x-player.position.x;
           const dz=r.position.z-player.position.z;
-          if(Math.abs(dx)<2.05&&Math.abs(dz)<3.75&&u.hitLock<now){
+          if(Math.abs(dx)<2.05&&Math.abs(dz)<3.75&&u.hitLock<now&&playerHitLock<now){
             const side=Math.abs(dx)>.08?Math.sign(dx):(Math.random()<.5?-1:1);
             const overlapX=2.05-Math.abs(dx);
             const overlapZ=3.75-Math.abs(dz);
@@ -199,7 +199,7 @@
             au.hitLock=bu.hitLock=now+700;
           }
         }
-        if(crashShake>0){
+        for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.life-=dt;p.vy-=9*dt;p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;p.mesh.scale.multiplyScalar(Math.max(.01,1-dt*2));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();sparks.splice(i,1)}}\n        if(crashShake>0){
           crashShake=Math.max(0,crashShake-dt*1.8);
           camera.position.x+=Math.sin(now*.09)*crashShake*.5;
           camera.position.y+=Math.cos(now*.11)*crashShake*.22;
