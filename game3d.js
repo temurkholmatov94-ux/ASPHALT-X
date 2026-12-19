@@ -32,9 +32,9 @@
     ground.rotation.x=-Math.PI/2;ground.position.set(0,-.2,-190);scene.add(ground);
     const ocean=new THREE.Mesh(new THREE.PlaneGeometry(260,560),mat(0x092b49,.42,.28));
     ocean.rotation.x=-Math.PI/2;ocean.position.set(82,-.12,-210);scene.add(ocean);
-    const roadMat=mat(0x20252e,.22,.68),lineMat=mat(0xe6f0fa,.12,.5);
+    roadMat.color.setHex(0x20252e);roadMat.metalness=.22;roadMat.roughness=.68;
+    lineMat.color.setHex(0xe6f0fa);lineMat.metalness=.12;lineMat.roughness=.5;
     const curbRed=mat(0xe82d4c,.18,.48),curbWhite=mat(0xdce5ed,.08,.62);
-    roadMat.color.setHex(0x20252e);lineMat.color.setHex(0xe6f0fa);
     const road=new THREE.Mesh(new THREE.PlaneGeometry(22,520),roadMat);
     road.rotation.x=-Math.PI/2;road.position.set(0,0,-210);scene.add(road);
     const dashGroup=new THREE.Group();scene.add(dashGroup);
