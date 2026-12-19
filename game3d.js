@@ -100,6 +100,7 @@
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
     let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,engineCtx=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null;
+    let crashFlash=0,crashShake=0,crashSpin=0;
     const pressed={};
     function startAudio(){
       if(engineCtx){if(engineCtx.state==="suspended")engineCtx.resume();return}
@@ -146,7 +147,38 @@
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         dashGroup.children.forEach(d=>{d.position.z+=speed*dt*.72;if(d.position.z>12)d.position.z=-480});
         scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>16)o.position.z=-480});
-        rivals.forEach((r,i)=>{r.position.z+=speed*dt*.55+dt*(9+i%3*3);if(r.position.z>18){r.position.z=-120-Math.random()*100;r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)]}r.position.x+=Math.sin(now*.0005+i)*dt*.25});
+        rivals.forEach((r,i)=>{
+          r.position.z+=speed*dt*.55+dt*(9+i%3*3);
+          r.position.x+=Math.sin(now*.0005+i)*dt*.25;
+          // Simple arcade collision volume: car width ~2 units, length ~4 units.
+          const dx=r.position.x-player.position.x,dz=r.position.z-player.position.z;
+          if(Math.abs(dx)<1.72&&Math.abs(dz)<3.25&&(r.userData.hitLock||0)<now){
+            r.userData.hitLock=now+1250;
+            const side=dx===0?(Math.random()<.5?-1:1):Math.sign(dx);
+            speed*=.38;
+            playerX=THREE.MathUtils.clamp(playerX-side*1.05,-8,8);
+            player.position.x=THREE.MathUtils.clamp(player.position.x-side*.72,-8,8);
+            r.position.x=THREE.MathUtils.clamp(r.position.x+side*2.15,-8.5,8.5);
+            r.position.z=-22-i*2;
+            r.rotation.y=side*.62;
+            r.rotation.z=-side*.38;
+            crashFlash=.55;crashShake=.42;crashSpin=-side*.55;
+          }
+          if(r.position.z>18){
+            r.position.z=-120-Math.random()*100;
+            r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)];
+            r.rotation.set(0,0,0);
+          }
+        });
+        if(crashShake>0){
+          crashShake=Math.max(0,crashShake-dt*1.8);
+          camera.position.x+=Math.sin(now*.09)*crashShake*.5;
+          camera.position.y+=Math.cos(now*.11)*crashShake*.22;
+          player.rotation.z=THREE.MathUtils.damp(player.rotation.z,crashSpin,8,dt);
+          crashSpin=THREE.MathUtils.damp(crashSpin,0,4,dt);
+        }
+        if(crashFlash>0){crashFlash=Math.max(0,crashFlash-dt);redLight.intensity=38+crashFlash*22;}
+
         camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.18,3.8,dt);
         camera.position.y=THREE.MathUtils.damp(camera.position.y,4.35+(drifting?.22:0),3.4,dt);
         camera.lookAt(player.position.x*.2,.85,-14);
