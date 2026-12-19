@@ -76,3 +76,13 @@ body{display:block;padding:0;background:var(--ink);color:var(--paper);font-famil
   .touch-controls #left-btn{margin-right:auto}
   .touch-controls #right-btn{margin-left:auto}
 }
+/* Expanded interactive six-car garage */
+.garage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.car-card{cursor:pointer;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.car-card:hover,.car-card:focus-visible{transform:translateY(-5px);outline:none;border-color:#ff5269;box-shadow:0 12px 36px #ed18352b}
+.car-card.selected{border-color:#ff3657;box-shadow:inset 0 0 0 1px #ff3657,0 0 28px #f3234330}
+.car-card.selected:after{content:"SELECTED";position:absolute;right:20px;top:22px;color:#ff7185;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.car-info small{display:block;margin-top:9px;color:#d2c5ca;font-size:8px;font-weight:800;letter-spacing:1px}
+.car-green{--glow:#08794e}.car-purple{--glow:#6330a5}.car-white{--glow:#7b91a7}
+@media(max-width:800px){.garage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.garage-grid{grid-template-columns:1fr}.car-card{min-height:205px}}
