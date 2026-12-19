@@ -45,45 +45,40 @@
     }
     function makeCar(color=0xe9233e){
       const root=new THREE.Group();
-      const paint=new THREE.MeshPhysicalMaterial({color,metalness:.78,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
-      const carbon=mat(0x080a0e,.48,.3);
-      const rubber=mat(0x08090c,.08,.92);
-      const alloy=mat(0xb8c5d4,.92,.2);
-      const glowMat=new THREE.MeshBasicMaterial({color:0xfff4e8});
-      const tailMat=new THREE.MeshBasicMaterial({color:0xff123d});
-      const shellShape=new THREE.Shape();
-      shellShape.moveTo(-1.03,.47);shellShape.lineTo(-.92,.83);shellShape.lineTo(-.57,1.02);
-      shellShape.lineTo(.55,1.02);shellShape.lineTo(.94,.82);shellShape.lineTo(1.08,.48);shellShape.closePath();
-      const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(shellShape,{depth:3.85,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.09,bevelThickness:.08}),paint);
-      shell.position.z=-1.92;root.add(shell);
-      const hood=new THREE.Mesh(new THREE.BoxGeometry(1.72,.13,1.12),paint);hood.position.set(0,1.00,-1.34);hood.rotation.x=-.035;root.add(hood);
-      const frontBumper=new THREE.Mesh(new THREE.BoxGeometry(2.02,.17,.22),carbon);frontBumper.position.set(0,.56,-2.02);root.add(frontBumper);
-      const cabinShape=new THREE.Shape();
-      cabinShape.moveTo(-.72,.98);cabinShape.lineTo(-.48,1.55);cabinShape.lineTo(.42,1.55);cabinShape.lineTo(.72,.98);cabinShape.closePath();
-      const cabin=new THREE.Mesh(new THREE.ExtrudeGeometry(cabinShape,{depth:1.75,bevelEnabled:true,bevelSegments:3,bevelSize:.045,bevelThickness:.05}),glassMat);
-      cabin.position.set(0,0,-.78);root.add(cabin);
-      const roof=new THREE.Mesh(new THREE.BoxGeometry(.92,.08,1.15),carbon);roof.position.set(0,1.58,.02);root.add(roof);
-      const hoodLine=new THREE.Mesh(new THREE.BoxGeometry(.035,.012,1.2),mat(0xff9aaa,.5,.25));hoodLine.position.set(0,1.04,-1.18);root.add(hoodLine);
-      const splitter=new THREE.Mesh(new THREE.BoxGeometry(2.25,.09,.38),carbon);splitter.position.set(0,.43,-2.03);root.add(splitter);
-      const diffuser=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.35),carbon);diffuser.position.set(0,.43,1.95);root.add(diffuser);
-      const spoilerBar=new THREE.Mesh(new THREE.BoxGeometry(2.05,.09,.28),carbon);spoilerBar.position.set(0,1.15,1.7);root.add(spoilerBar);
-      for(const x of [-.72,.72]){const support=new THREE.Mesh(new THREE.BoxGeometry(.07,.35,.08),alloy);support.position.set(x,1.0,1.68);root.add(support)}
-      const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,20),rimGeo=new THREE.CylinderGeometry(.29,.29,.315,16);
-      for(const x of [-1.02,1.02])for(const z of [-1.25,1.28]){
-        const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);root.add(wheel);
-        const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.set(x*1.015,.48,z);root.add(rim);
-        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.33,12),carbon);hub.rotation.z=Math.PI/2;hub.position.set(x*1.02,.48,z);root.add(hub);
+      const paint=new THREE.MeshPhysicalMaterial({color,metalness:.68,roughness:.24,clearcoat:1,clearcoatRoughness:.1});
+      const carbon=mat(0x080a0e,.55,.28),rubber=mat(0x08090c,.05,.95),alloy=mat(0xb8c5d4,.92,.2);
+      const glass=new THREE.MeshPhysicalMaterial({color:0x10283c,metalness:.38,roughness:.14,clearcoat:1,clearcoatRoughness:.06});
+      const head=new THREE.MeshBasicMaterial({color:0xf5fbff}),tail=new THREE.MeshBasicMaterial({color:0xff123d});
+      // Low, wide, layered body: simple solid volumes avoid the unwanted pointed nose.
+      const lower=new THREE.Mesh(new THREE.BoxGeometry(2.02,.42,4.05),paint);lower.position.set(0,.68,0);root.add(lower);
+      const hood=new THREE.Mesh(new THREE.BoxGeometry(1.88,.18,1.48),paint);hood.position.set(0,.94,-1.22);root.add(hood);
+      const rearDeck=new THREE.Mesh(new THREE.BoxGeometry(1.88,.17,.82),paint);rearDeck.position.set(0,.94,1.53);root.add(rearDeck);
+      const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.57,1.78),glass);cabin.position.set(0,1.19,.02);root.add(cabin);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(1.34,.09,1.18),paint);roof.position.set(0,1.52,.05);root.add(roof);
+      const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.34,.035,.56),glass);windshield.position.set(0,1.39,-.72);windshield.rotation.x=-.22;root.add(windshield);
+      const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.3,.035,.48),glass);rearGlass.position.set(0,1.39,.78);rearGlass.rotation.x=.22;root.add(rearGlass);
+      const splitter=new THREE.Mesh(new THREE.BoxGeometry(2.18,.09,.32),carbon);splitter.position.set(0,.43,-2.08);root.add(splitter);
+      const diffuser=new THREE.Mesh(new THREE.BoxGeometry(1.82,.12,.32),carbon);diffuser.position.set(0,.43,2.05);root.add(diffuser);
+      const sideSkirtGeo=new THREE.BoxGeometry(.12,.18,2.75);
+      for(const x of [-.99,.99]){const skirt=new THREE.Mesh(sideSkirtGeo,carbon);skirt.position.set(x,.53,0);root.add(skirt)}
+      const spoiler=new THREE.Mesh(new THREE.BoxGeometry(2.05,.09,.28),carbon);spoiler.position.set(0,1.18,1.78);root.add(spoiler);
+      for(const x of [-.72,.72]){const support=new THREE.Mesh(new THREE.BoxGeometry(.07,.28,.08),alloy);support.position.set(x,1.02,1.72);root.add(support)}
+      const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,24),rimGeo=new THREE.CylinderGeometry(.29,.29,.315,20);
+      for(const x of [-1.02,1.02])for(const z of [-1.28,1.28]){
+        const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.49,z);root.add(wheel);
+        const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.set(x*1.015,.49,z);root.add(rim);
+        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.33,16),carbon);hub.rotation.z=Math.PI/2;hub.position.set(x*1.02,.49,z);root.add(hub);
       }
-      for(const x of [-.68,.68]){
-        const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.075,.06),glowMat);lamp.position.set(x,.82,-2.12);root.add(lamp);
-        const rear=new THREE.Mesh(new THREE.BoxGeometry(.56,.09,.06),tailMat);rear.position.set(x,.78,2.02);root.add(rear);
+      for(const x of [-.69,.69]){
+        const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.055),head);lamp.position.set(x,.78,-2.055);root.add(lamp);
+        const rearLamp=new THREE.Mesh(new THREE.BoxGeometry(.58,.1,.06),tail);rearLamp.position.set(x,.78,2.055);root.add(rearLamp);
       }
-      const underglow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.28,side:THREE.DoubleSide}));
-      underglow.rotation.x=-Math.PI/2;underglow.position.y=.12;root.add(underglow);
-      const glow=new THREE.PointLight(color,4,9);glow.position.set(0,.35,1.3);root.add(glow);
+      const underglow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.2,side:THREE.DoubleSide}));
+      underglow.rotation.x=-Math.PI/2;underglow.position.y=.16;root.add(underglow);
+      const glow=new THREE.PointLight(color,2.2,7);glow.position.set(0,.32,1.3);root.add(glow);
       return root;
     }
-    const player=makeCar(0xe9233e);player.position.set(0,0,4);scene.add(player);
+    const player=makeCar(0xe9233e);player.scale.setScalar(.84);player.position.set(0,0,4);scene.add(player);
     const remoteCars=new Map();
     window.ASPHALT_X_3D={
       updateRemote(payload){
@@ -145,13 +140,13 @@
         rivals.forEach((r,i)=>{r.position.z+=speed*dt*.55+dt*(9+i%3*3);if(r.position.z>18){r.position.z=-120-Math.random()*100;r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)]}r.position.x+=Math.sin(now*.0005+i)*dt*.25});
         camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.42,3.8,dt);
         camera.position.y=THREE.MathUtils.damp(camera.position.y,4.35+(drifting?.22:0),3.4,dt);
-        camera.lookAt(player.position.x*.22,1.0,-16);
+        camera.lookAt(player.position.x*.2,.85,-14);
         redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
         audioUpdate();
         window.asphaltXMultiplayer?.sendState({x:playerX,speed,steer,drifting});
       }else{
         player.rotation.y=Math.sin(now*.00055)*.025;
-        camera.lookAt(0,1,-16);
+        camera.lookAt(0,.85,-14);
         audioUpdate();
       }
       renderer.render(scene,camera);
