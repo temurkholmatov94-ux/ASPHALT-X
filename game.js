@@ -7,7 +7,10 @@
   let W=960,H=540,dpr=1,last=0,raf=0;
   const keys = Object.create(null);
   let state="menu",playerX=0,speed=0,nitro=100,distance=0,lap=1,roadCurve=0,shake=0,traffic=[],particles=[],score=0,spawn=0;
-  let maxSpeed=285; const totalRace=9200;\n  const cars={crimson:{color:"#e72f40",top:285,accel:105},electric:{color:"#22bfe8",top:270,accel:132},gold:{color:"#e6a13a",top:315,accel:92}};\n  const tracks={sunset:{sky1:"#182c49",sky2:"#e47a55",mountain:"#253044",ridge:"#344052",ground:"#17221f",road:"#343b46",edge:"#f0444f"},night:{sky1:"#050817",sky2:"#30245f",mountain:"#11172d",ridge:"#202746",ground:"#080d1b",road:"#242a39",edge:"#31c9ed"},desert:{sky1:"#4d7892",sky2:"#f0a34e",mountain:"#76533b",ridge:"#a66c43",ground:"#68452d",road:"#514a43",edge:"#f2c35b"}};\n  let selectedCar=cars.crimson,selectedTrack=tracks.sunset;
+  let maxSpeed=285; const totalRace=9200;
+  const cars={crimson:{color:"#e72f40",top:285,accel:105},electric:{color:"#22bfe8",top:270,accel:132},gold:{color:"#e6a13a",top:315,accel:92}};
+  const tracks={sunset:{sky1:"#182c49",sky2:"#e47a55",mountain:"#253044",ridge:"#344052",ground:"#17221f",road:"#343b46",edge:"#f0444f"},night:{sky1:"#050817",sky2:"#30245f",mountain:"#11172d",ridge:"#202746",ground:"#080d1b",road:"#242a39",edge:"#31c9ed"},desert:{sky1:"#4d7892",sky2:"#f0a34e",mountain:"#76533b",ridge:"#a66c43",ground:"#68452d",road:"#514a43",edge:"#f2c35b"}};
+  let selectedCar=cars.crimson,selectedTrack=tracks.sunset;
   function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.5);W=Math.max(320,r.width);H=Math.max(360,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
   addEventListener("resize",resize); resize();
   function reset(){selectedCar=cars[$("car-select").value]||cars.crimson;selectedTrack=tracks[$("track-select").value]||tracks.sunset;maxSpeed=selectedCar.top;playerX=0;speed=0;nitro=100;distance=0;lap=1;roadCurve=0;shake=0;traffic=[];particles=[];score=0;spawn=0;ui.finish.classList.add("hidden");ui.message.classList.add("hidden");ui.pause.classList.add("hidden");state="race";last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
