@@ -25,15 +25,16 @@
     const redLight=new THREE.PointLight(0xff183c,22,34);redLight.position.set(0,2,4);scene.add(redLight);
     const mat=(color,metalness=0,roughness=.6)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
     const roadMat=mat(0x30343d,.22,.72),lineMat=mat(0xf0f3fa,.12,.48),redMat=mat(0xff1742,.55,.24),blackMat=mat(0x080a10,.42,.32),glassMat=new THREE.MeshPhysicalMaterial({color:0x10283c,metalness:.55,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
-    // New desert canyon circuit: warm sand, layered rock walls and race curbs.
-    scene.background=new THREE.Color(0x8a9eae);
-    scene.fog=new THREE.FogExp2(0x9aabb5,.0018);
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0xb18a5a,0,.98));
-    ground.rotation.x=-Math.PI/2;ground.position.set(0,-.18,-190);scene.add(ground);
-    roadMat.color.setHex(0x292d34);roadMat.metalness=.18;roadMat.roughness=.82;
-    lineMat.color.setHex(0xf5f1e8);lineMat.metalness=.08;lineMat.roughness=.52;
-    const curbRed=mat(0xe74336,.12,.65),curbWhite=mat(0xf1eee5,.08,.65);
-    const edgeMat=mat(0x4b4d50,.25,.72),rockMats=[mat(0x806044,0,.98),mat(0x98704d,0,.98),mat(0x6e543f,0,.98)];
+    // Midnight coastal expressway: ocean on one side, illuminated skyline on the other.
+    scene.background=new THREE.Color(0x071326);
+    scene.fog=new THREE.FogExp2(0x10253c,.00165);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0x101b29,0,.96));
+    ground.rotation.x=-Math.PI/2;ground.position.set(0,-.2,-190);scene.add(ground);
+    const ocean=new THREE.Mesh(new THREE.PlaneGeometry(260,560),mat(0x092b49,.42,.28));
+    ocean.rotation.x=-Math.PI/2;ocean.position.set(82,-.12,-210);scene.add(ocean);
+    const roadMat=mat(0x20252e,.22,.68),lineMat=mat(0xe6f0fa,.12,.5);
+    const curbRed=mat(0xe82d4c,.18,.48),curbWhite=mat(0xdce5ed,.08,.62);
+    roadMat.color.setHex(0x20252e);lineMat.color.setHex(0xe6f0fa);
     const road=new THREE.Mesh(new THREE.PlaneGeometry(22,520),roadMat);
     road.rotation.x=-Math.PI/2;road.position.set(0,0,-210);scene.add(road);
     const dashGroup=new THREE.Group();scene.add(dashGroup);
@@ -43,50 +44,69 @@
         d.position.set(x,.04,z);dashGroup.add(d);
       }
     }
-    const railMat=mat(0x777b80,.72,.38);
+    const railMat=mat(0x7c8c9e,.72,.32),barrierMat=mat(0x303d4b,.48,.52);
     [-10.95,10.95].forEach(x=>{
-      const barrier=new THREE.Mesh(new THREE.BoxGeometry(.22,.82,520),edgeMat);
-      barrier.position.set(x,.38,-210);scene.add(barrier);
+      const barrier=new THREE.Mesh(new THREE.BoxGeometry(.22,.7,520),barrierMat);
+      barrier.position.set(x,.32,-210);scene.add(barrier);
       for(let z=8;z>-500;z-=7){
         const block=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,3.5),Math.floor((z+500)/7)%2?curbRed:curbWhite);
         block.position.set(x*.91,.09,z);scene.add(block);
       }
       const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,520),railMat);
-      rail.position.set(x,.9,-210);scene.add(rail);
+      rail.position.set(x,.78,-210);scene.add(rail);
     });
     const scenery=new THREE.Group();scene.add(scenery);
-    // Tall canyon walls with irregular rock spires and scattered boulders.
-    const rockGeo=new THREE.DodecahedronGeometry(1,1);
-    for(let i=0;i<64;i++){
-      const z=12-i*8;
-      for(const side of [-1,1]){
-        const x=side*(17+(i%5)*2.7);
-        const cliff=new THREE.Group();cliff.position.set(x,0,z);
-        const height=7+(i%6)*1.8,width=3.5+(i%4)*.8;
-        const base=new THREE.Mesh(new THREE.ConeGeometry(width,height,7),rockMats[i%3]);
-        base.position.y=height*.48;base.scale.z=1.15+(i%3)*.2;cliff.add(base);
-        const cap=new THREE.Mesh(rockGeo,rockMats[(i+1)%3]);
-        cap.position.set(side*.6,height*.83,.25);cap.scale.set(width*.48,height*.24,width*.5);cliff.add(cap);
-        for(let k=0;k<3;k++){
-          const boulder=new THREE.Mesh(rockGeo,rockMats[(i+k)%3]);
-          boulder.position.set(side*(1.7+k*.55),.55+k*.12,(k-1)*1.25);
-          boulder.scale.set(.8+k*.18,.55+k*.12,.95);cliff.add(boulder);
+    const buildingMats=[mat(0x18283c,.32,.62),mat(0x25344a,.38,.55),mat(0x172235,.28,.68)];
+    const windowMats=[new THREE.MeshBasicMaterial({color:0x77caff}),new THREE.MeshBasicMaterial({color:0xffc879}),new THREE.MeshBasicMaterial({color:0x4c86d8})];
+    const palmTrunk=mat(0x76533b,.05,.9),palmLeaves=[mat(0x176b58,0,.9),mat(0x23866a,0,.86)];
+    const palmLeafGeo=new THREE.ConeGeometry(.18,3.2,5);
+    const lampMat=new THREE.MeshBasicMaterial({color:0xffe2b0});
+    // Modern waterfront skyline on the left.
+    for(let i=0;i<42;i++){
+      const z=8-i*12;
+      const width=3.2+(i%4)*1.15,height=9+(i%7)*3.1,depth=4+(i%3)*1.4;
+      const building=new THREE.Group();building.position.set(-18-(i%3)*3,0,z);
+      const tower=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),buildingMats[i%3]);
+      tower.position.y=height/2;building.add(tower);
+      for(let floor=1;floor<Math.floor(height/1.6);floor++){
+        for(let face=0;face<2;face++){
+          const win=new THREE.Mesh(new THREE.BoxGeometry(width*.72,.11,.035),windowMats[(i+floor+face)%3]);
+          win.position.set(0,floor*1.6,face===0?depth/2+.025:-depth/2-.025);building.add(win);
         }
-        cliff.rotation.z=side*(i%2?.06:-.04);
-        scenery.add(cliff);
       }
-      // Occasional overhead race gantries add a purpose-built circuit feel.
-      if(i%8===0){
-        const gantry=new THREE.Group();gantry.position.set(0,0,z);
-        const beam=new THREE.Mesh(new THREE.BoxGeometry(22,.34,.42),railMat);
-        beam.position.y=7.2;gantry.add(beam);
-        for(let x=-8;x<=8;x+=4){
-          const panel=new THREE.Mesh(new THREE.BoxGeometry(1.2,.72,.18),mat(x===0?0xe52b42:0x17202c,.35,.4));
-          panel.position.set(x,6.65,0);gantry.add(panel);
-        }
-        scenery.add(gantry);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.18,1.8,.18),railMat);
+      roof.position.set(width*.22,height+.9,0);building.add(roof);
+      scenery.add(building);
+    }
+    // Palm-lined ocean promenade to the right, with warm pools of light.
+    const trunkGeo=new THREE.CylinderGeometry(.13,.23,4.6,7);
+    for(let i=0;i<34;i++){
+      const z=10-i*15;
+      const palm=new THREE.Group();palm.position.set(14+(i%3)*1.7,0,z);
+      const trunk=new THREE.Mesh(trunkGeo,palmTrunk);trunk.position.y=2.3;trunk.rotation.z=.08; palm.add(trunk);
+      const crown=new THREE.Group();crown.position.set(0,4.5,0);palm.add(crown);
+      for(let k=0;k<7;k++){
+        const leaf=new THREE.Mesh(palmLeafGeo,palmLeaves[(i+k)%2]);
+        leaf.rotation.z=Math.PI/2+k*Math.PI*2/7;leaf.rotation.x=.25*Math.sin(k);
+        leaf.position.y=-.25;leaf.scale.set(1,1,.8);crown.add(leaf);
+      }
+      scenery.add(palm);
+      if(i%2===0){
+        const lampGroup=new THREE.Group();lampGroup.position.set(11.8,0,z-4);
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,5.4,7),railMat);
+        pole.position.y=2.7;lampGroup.add(pole);
+        const arm=new THREE.Mesh(new THREE.BoxGeometry(.9,.07,.08),railMat);
+        arm.position.set(-.38,5.25,0);lampGroup.add(arm);
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lampMat);
+        bulb.position.set(-.78,5.18,0);lampGroup.add(bulb);
+        scenery.add(lampGroup);
       }
     }
+    // Distant moon and a restrained line of waterfront lights.
+    const moon=new THREE.Mesh(new THREE.SphereGeometry(4.2,18,14),new THREE.MeshBasicMaterial({color:0xe7edf4}));
+    moon.position.set(35,34,-235);scene.add(moon);
+    const horizonGlow=new THREE.Mesh(new THREE.PlaneGeometry(110,18),new THREE.MeshBasicMaterial({color:0x174a70,transparent:true,opacity:.42}));
+    horizonGlow.position.set(28,7,-245);scene.add(horizonGlow);
     function makeCar(color=0xe9233e){
       const root=new THREE.Group();
       const paint=new THREE.MeshPhysicalMaterial({color,metalness:.72,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
