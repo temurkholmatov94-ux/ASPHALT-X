@@ -18,10 +18,10 @@
     scene.background=new THREE.Color(0x18263b);
     scene.fog=new THREE.FogExp2(0x18263b,.0031);
     const camera=new THREE.PerspectiveCamera(70,stage.clientWidth/stage.clientHeight,.1,500);
-    camera.position.set(0,4.8,10.8);
+    camera.position.set(0,4.35,9.7);
     const hemi=new THREE.HemisphereLight(0xc7ddff,0x25202b,2.35);scene.add(hemi);
     const sun=new THREE.DirectionalLight(0xffdfc4,3.0);sun.position.set(-18,32,12);scene.add(sun);
-    const fill=new THREE.DirectionalLight(0x638dff,1.15);fill.position.set(20,12,-30);scene.add(fill);
+    const fill=new THREE.DirectionalLight(0x638dff,.48);fill.position.set(20,12,-30);scene.add(fill);
     const redLight=new THREE.PointLight(0xff183c,22,34);redLight.position.set(0,2,4);scene.add(redLight);
     const mat=(color,metalness=0,roughness=.6)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
     const roadMat=mat(0x30343d,.22,.72),lineMat=mat(0xf0f3fa,.12,.48),redMat=mat(0xff1742,.55,.24),blackMat=mat(0x080a10,.42,.32),glassMat=new THREE.MeshPhysicalMaterial({color:0x10283c,metalness:.55,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
@@ -56,7 +56,8 @@
       shellShape.lineTo(.55,1.02);shellShape.lineTo(.94,.82);shellShape.lineTo(1.08,.48);shellShape.closePath();
       const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(shellShape,{depth:3.85,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.09,bevelThickness:.08}),paint);
       shell.position.z=-1.92;root.add(shell);
-      const nose=new THREE.Mesh(new THREE.ConeGeometry(.82,.75,4),paint);nose.rotation.x=-Math.PI/2;nose.scale.set(1,.34,1.8);nose.position.set(0,.72,-2.04);root.add(nose);
+      const hood=new THREE.Mesh(new THREE.BoxGeometry(1.72,.13,1.12),paint);hood.position.set(0,1.00,-1.34);hood.rotation.x=-.035;root.add(hood);
+      const frontBumper=new THREE.Mesh(new THREE.BoxGeometry(2.02,.17,.22),carbon);frontBumper.position.set(0,.56,-2.02);root.add(frontBumper);
       const cabinShape=new THREE.Shape();
       cabinShape.moveTo(-.72,.98);cabinShape.lineTo(-.48,1.55);cabinShape.lineTo(.42,1.55);cabinShape.lineTo(.72,.98);cabinShape.closePath();
       const cabin=new THREE.Mesh(new THREE.ExtrudeGeometry(cabinShape,{depth:1.75,bevelEnabled:true,bevelSegments:3,bevelSize:.045,bevelThickness:.05}),glassMat);
@@ -143,7 +144,7 @@
         scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>16)o.position.z=-480});
         rivals.forEach((r,i)=>{r.position.z+=speed*dt*.55+dt*(9+i%3*3);if(r.position.z>18){r.position.z=-120-Math.random()*100;r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)]}r.position.x+=Math.sin(now*.0005+i)*dt*.25});
         camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.42,3.8,dt);
-        camera.position.y=THREE.MathUtils.damp(camera.position.y,4.8+(drifting?.22:0),3.4,dt);
+        camera.position.y=THREE.MathUtils.damp(camera.position.y,4.35+(drifting?.22:0),3.4,dt);
         camera.lookAt(player.position.x*.22,1.0,-16);
         redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
         audioUpdate();
