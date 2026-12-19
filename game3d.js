@@ -197,6 +197,26 @@
     let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
+    const driftSmoke=[];
+    const skidMarks=[];
+    const smokeGeo=new THREE.SphereGeometry(.22,7,6);
+    let driftSmokeClock=0,skidClock=0;
+    function addDriftSmoke(){
+      for(const side of [-1,1]){
+        const material=new THREE.MeshBasicMaterial({color:0x9aa5b0,transparent:true,opacity:.34,depthWrite:false});
+        const puff=new THREE.Mesh(smokeGeo,material);
+        puff.position.set(player.position.x+side*.78,.24,1.12);
+        puff.scale.set(.65,.42,.65);scene.add(puff);
+        driftSmoke.push({mesh:puff,life:.62,maxLife:.62,vx:side*.35-driftVelocity*.045,vy:.45+Math.random()*.45});
+      }
+    }
+    function addSkidMarks(){
+      for(const side of [-1,1]){
+        const mark=new THREE.Mesh(new THREE.PlaneGeometry(.19,.9),new THREE.MeshBasicMaterial({color:0x080b10,transparent:true,opacity:.58,depthWrite:false,side:THREE.DoubleSide}));
+        mark.rotation.x=-Math.PI/2;mark.position.set(player.position.x+side*.78,.035,1.05);scene.add(mark);
+        skidMarks.push({mesh:mark,life:4.5});
+      }
+    }
     function burstSparks(x,z,side){for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.045,5,5),new THREE.MeshBasicMaterial({color:i%3?0xffc45c:0xffffff}));m.position.set(x+(Math.random()-.5)*.8,.65+Math.random()*.8,z);scene.add(m);sparks.push({mesh:m,vx:side*(1+Math.random()*4)+(Math.random()-.5)*2,vy:1+Math.random()*3,vz:(Math.random()-.5)*5,life:.35+Math.random()*.35})}}
     const pressed={};
     function startAudio(){
@@ -209,7 +229,7 @@
       squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=780;squealGain.gain.value=.0001;squealOsc.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
     }
     function audioUpdate(){if(!engineCtx)return;const t=engineCtx.currentTime;engineOsc.frequency.setTargetAtTime(48+speed*1.08,t,.08);engineGain.gain.setTargetAtTime(active?.045:.0001,t,.12);squealGain.gain.setTargetAtTime(drifting&&speed>65?.025:.0001,t,.08);squealOsc.frequency.setTargetAtTime(700+Math.abs(steer)*220,t,.1)}
-    function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
+    function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
@@ -246,6 +266,11 @@
           driftAngle=THREE.MathUtils.damp(driftAngle,0,5.5,dt);
           driftVelocity+=steer*3.8*dt;
         }
+        if(drifting){
+          driftSmokeClock+=dt;skidClock+=dt;
+          if(driftSmokeClock>.075){addDriftSmoke();driftSmokeClock=0}
+          if(skidClock>.085){addSkidMarks();skidClock=0}
+        }else{driftSmokeClock=0;skidClock=0}
         const steeringNudge=steer*(drifting?2.2:7.2)*dt;
         playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
@@ -313,6 +338,14 @@
           }
         }
         for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.life-=dt;p.vy-=9*dt;p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;p.mesh.scale.multiplyScalar(Math.max(.01,1-dt*2));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();sparks.splice(i,1)}}
+        for(let i=driftSmoke.length-1;i>=0;i--){
+          const p=driftSmoke[i];p.life-=dt;p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=speed*dt*.42;p.mesh.scale.multiplyScalar(1+dt*1.7);p.mesh.material.opacity=.34*Math.max(0,p.life/p.maxLife);
+          if(p.life<=0){scene.remove(p.mesh);p.mesh.material.dispose();driftSmoke.splice(i,1)}
+        }
+        for(let i=skidMarks.length-1;i>=0;i--){
+          const p=skidMarks[i];p.life-=dt;p.mesh.position.z+=speed*dt*.72;p.mesh.material.opacity=.58*Math.min(1,p.life/1.5);
+          if(p.life<=0||p.mesh.position.z>15){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();skidMarks.splice(i,1)}
+        }
         if(crashShake>0){
           crashShake=Math.max(0,crashShake-dt*1.8);
           camera.position.x+=Math.sin(now*.09)*crashShake*.5;
