@@ -304,7 +304,7 @@
     function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
-    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
+    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
     const driftSmoke=[];
@@ -353,6 +353,20 @@
       squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=260;
       const tyreFilter=engineCtx.createBiquadFilter();tyreFilter.type="lowpass";tyreFilter.frequency.value=380;
       squealGain.gain.value=.0001;squealOsc.connect(tyreFilter);tyreFilter.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
+      // Drift: broad, low tyre scrub texture, deliberately without a sharp squeal.
+      driftNoise=engineCtx.createBufferSource();driftNoise.buffer=noiseBuffer;driftNoise.loop=true;
+      driftNoiseFilter=engineCtx.createBiquadFilter();driftNoiseFilter.type="bandpass";driftNoiseFilter.frequency.value=520;driftNoiseFilter.Q.value=.45;
+      driftNoiseGain=engineCtx.createGain();driftNoiseGain.gain.value=.0001;
+      driftNoise.connect(driftNoiseFilter);driftNoiseFilter.connect(driftNoiseGain);driftNoiseGain.connect(engineCtx.destination);driftNoise.start();
+      // Nitro: deep rushing boost sound with a soft low-frequency engine surge.
+      nitroOsc=engineCtx.createOscillator();nitroOsc.type="sawtooth";nitroOsc.frequency.value=58;
+      nitroFilter=engineCtx.createBiquadFilter();nitroFilter.type="lowpass";nitroFilter.frequency.value=190;nitroFilter.Q.value=.5;
+      nitroGain=engineCtx.createGain();nitroGain.gain.value=.0001;
+      nitroOsc.connect(nitroFilter);nitroFilter.connect(nitroGain);nitroGain.connect(engineCtx.destination);nitroOsc.start();
+      nitroNoise=engineCtx.createBufferSource();nitroNoise.buffer=noiseBuffer;nitroNoise.loop=true;
+      nitroNoiseFilter=engineCtx.createBiquadFilter();nitroNoiseFilter.type="lowpass";nitroNoiseFilter.frequency.value=300;nitroNoiseFilter.Q.value=.4;
+      nitroNoiseGain=engineCtx.createGain();nitroNoiseGain.gain.value=.0001;
+      nitroNoise.connect(nitroNoiseFilter);nitroNoiseFilter.connect(nitroNoiseGain);nitroNoiseGain.connect(engineCtx.destination);nitroNoise.start();
     }
     function audioUpdate(){
       if(!engineCtx)return;
@@ -370,8 +384,15 @@
       engineGain2.gain.setTargetAtTime(active?(throttle?.025:.012):.0001,t,.13);
       exhaustNoiseFilter.frequency.setTargetAtTime(190+rpm*230+(throttle?65:0),t,.12);
       exhaustNoiseGain.gain.setTargetAtTime(active?(throttle?.009:.004):.0001,t,.14);
-      squealGain.gain.setTargetAtTime(drifting&&speed>65?.008:.0001,t,.12);
+      squealGain.gain.setTargetAtTime(.0001,t,.12);
       squealOsc.frequency.setTargetAtTime(230+Math.abs(steer)*65,t,.14);
+      driftNoiseFilter.frequency.setTargetAtTime(390+Math.min(1,Math.abs(steer)) * 260,t,.12);
+      driftNoiseGain.gain.setTargetAtTime(active&&drifting&&speed>55?.026:.0001,t,.16);
+      nitroOsc.frequency.setTargetAtTime(48+rpm*28,t,.08);
+      nitroFilter.frequency.setTargetAtTime(135+rpm*100,t,.1);
+      nitroGain.gain.setTargetAtTime(active&&nitro?.045:.0001,t,.08);
+      nitroNoiseFilter.frequency.setTargetAtTime(180+rpm*100,t,.1);
+      nitroNoiseGain.gain.setTargetAtTime(active&&nitro?.022:.0001,t,.1);
     }
     function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
