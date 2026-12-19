@@ -522,11 +522,19 @@
         // Steering now changes the car's heading as well as its lane.
         // At a junction, holding left/right commits to a broad 90-degree city turn.
         turnCooldown=Math.max(0,turnCooldown-dt);
-        // Keep the race on the fully marked boulevard. The experimental
-        // perpendicular-city turn layout could place building blocks across the road.
-        // Steering remains responsive through the lane and drift physics below.
-        turning=false;
-        drivingHeading=THREE.MathUtils.damp(drivingHeading,0,5.5,dt);
+        // Safe 90-degree turns at marked downtown intersections.
+        // The perpendicular avenue has its own road surface and matching city blocks.
+        const junctionNear=intersectionGroup.children.some(o=>o.userData.junction&&Math.abs(o.position.z-player.position.z)<11&&Math.abs(o.position.x)<16);
+        turning=junctionNear&&Math.abs(steer)>.55&&speed>22&&turnCooldown<=0&&Math.abs(Math.sin(drivingHeading))<.35;
+        if(turning){
+          drivingHeading=steer>0?Math.PI/2:-Math.PI/2;
+          turnCooldown=3.2;
+          playerX=0;player.position.x=0;
+          driftVelocity=0;driftAngle=0;
+        }
+        turnCooldown=Math.max(0,turnCooldown-dt);
+        const targetHeading=Math.round(drivingHeading/(Math.PI/2))*(Math.PI/2);
+        drivingHeading=THREE.MathUtils.damp(drivingHeading,targetHeading,turning?7:5.5,dt);
         const steeringNudge=steer*(drifting?2.2:7.2)*tunedStats().handling*dt;
         playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
