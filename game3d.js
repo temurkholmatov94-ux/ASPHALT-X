@@ -63,11 +63,13 @@
       for(const x of [-.99,.99]){const skirt=new THREE.Mesh(sideSkirtGeo,carbon);skirt.position.set(x,.53,0);root.add(skirt)}
       const spoiler=new THREE.Mesh(new THREE.BoxGeometry(2.05,.09,.28),carbon);spoiler.position.set(0,1.18,1.78);root.add(spoiler);
       for(const x of [-.72,.72]){const support=new THREE.Mesh(new THREE.BoxGeometry(.07,.28,.08),alloy);support.position.set(x,1.02,1.72);root.add(support)}
-      const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,24),rimGeo=new THREE.CylinderGeometry(.29,.29,.315,20);\n      const wheelParts=[];
+      const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,24),rimGeo=new THREE.CylinderGeometry(.29,.29,.315,20);
+      const wheelParts=[];
       for(const x of [-1.02,1.02])for(const z of [-1.28,1.28]){
         const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.49,z);root.add(wheel);
         const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.set(x*1.015,.49,z);root.add(rim);
         const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.33,16),carbon);hub.rotation.z=Math.PI/2;hub.position.set(x*1.02,.49,z);root.add(hub);
+        wheelParts.push(wheel,rim,hub);
       }
       for(const x of [-.69,.69]){
         const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.055),head);lamp.position.set(x,.78,-2.055);root.add(lamp);
@@ -76,6 +78,7 @@
       const underglow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.2,side:THREE.DoubleSide}));
       underglow.rotation.x=-Math.PI/2;underglow.position.y=.16;root.add(underglow);
       const glow=new THREE.PointLight(color,2.2,7);glow.position.set(0,.32,1.3);root.add(glow);
+      root.userData.wheels=wheelParts;
       return root;
     }
     const player=makeCar(0xe9233e);player.scale.setScalar(.84);player.position.set(0,0,4);scene.add(player);
