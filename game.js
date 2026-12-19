@@ -6,14 +6,14 @@
   const ui = {speed:$("speed"),gear:$("gear"),nitro:$("nitro-fill"),nitroPct:$("nitro-pct"),message:$("message"),pause:$("pause-layer"),finish:$("finish-layer"),position:$("position"),lap:$("lap")};
   let W=960,H=540,dpr=1,last=0,raf=0;
   const keys = Object.create(null);
-  let state="menu",playerX=0,speed=0,nitro=100,distance=0,lap=1,roadCurve=0,shake=0,traffic=[],particles=[],score=0,spawn=0;
+  let state="menu",playerX=0,speed=0,nitro=100,distance=0,lap=1,roadCurve=0,shake=0,traffic=[],particles=[],score=0,spawn=0,driftAngle=0,driftPoints=0,skidMarks=[];
   let maxSpeed=285; const totalRace=9200;
   const cars={crimson:{color:"#e72f40",top:285,accel:105},electric:{color:"#22bfe8",top:270,accel:132},gold:{color:"#e6a13a",top:315,accel:92}};
   const tracks={sunset:{sky1:"#182c49",sky2:"#e47a55",mountain:"#253044",ridge:"#344052",ground:"#17221f",road:"#343b46",edge:"#f0444f"},night:{sky1:"#050817",sky2:"#30245f",mountain:"#11172d",ridge:"#202746",ground:"#080d1b",road:"#242a39",edge:"#31c9ed"},desert:{sky1:"#4d7892",sky2:"#f0a34e",mountain:"#76533b",ridge:"#a66c43",ground:"#68452d",road:"#514a43",edge:"#f2c35b"}};
   let selectedCar=cars.crimson,selectedTrack=tracks.sunset;
   function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.5);W=Math.max(320,r.width);H=Math.max(360,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
   addEventListener("resize",resize); resize();
-  function reset(){selectedCar=cars[$("car-select").value]||cars.crimson;selectedTrack=tracks[$("track-select").value]||tracks.sunset;maxSpeed=selectedCar.top;playerX=0;speed=0;nitro=100;distance=0;lap=1;roadCurve=0;shake=0;traffic=[];particles=[];score=0;spawn=0;ui.finish.classList.add("hidden");ui.message.classList.add("hidden");ui.pause.classList.add("hidden");state="race";last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+  function reset(){selectedCar=cars[$("car-select").value]||cars.crimson;selectedTrack=tracks[$("track-select").value]||tracks.sunset;maxSpeed=selectedCar.top;playerX=0;speed=0;nitro=100;distance=0;lap=1;roadCurve=0;shake=0;traffic=[];particles=[];score=0;spawn=0;driftAngle=0;driftPoints=0;skidMarks=[];ui.finish.classList.add("hidden");ui.message.classList.add("hidden");ui.pause.classList.add("hidden");state="race";last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
   function polygon(points,fill){ctx.fillStyle=fill;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
   function roadAt(t){const y=H*.28+t*H*.82;const curve=Math.sin(distance*.00023+t*2.5)*.16+Math.sin(distance*.00009+t*5)*.06;const center=W/2+curve*W*.7+roadCurve*t;const half=(W*.045+t*W*.42);return {y,center,half,t}}
   function drawBackground(){const sky=ctx.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,selectedTrack.sky1);sky.addColorStop(1,selectedTrack.sky2);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -33,6 +33,7 @@
     ctx.save();
     ctx.translate(x,y);
     if(player&&shake)ctx.rotate((Math.random()-.5)*shake*.008);
+    if(player)ctx.rotate(driftAngle*.16);
     const glow=player?"rgba(255,35,65,.65)":"rgba(0,0,0,.45)";
     ctx.shadowColor=glow;ctx.shadowBlur=player?22:9;
     // Ground shadow and underglow
@@ -106,17 +107,28 @@
     ctx.restore();
   }
   function drawTraffic(){traffic.forEach(t=>{const p=1-t.z,road=roadAt(p),x=road.center+t.lane*road.half*.72,w=10+p*31,h=18+p*56;car(x,road.y-h*.5,w,h,t.color,false)})}
-  function drawPlayer(){const y=H*.83,w=Math.max(34,W*.055),h=w*1.62;const x=W/2+playerX*W*.34; if(keys.Space&&nitro>0&&state==="race"){for(let i=0;i<3;i++)particles.push({x:x+(Math.random()-.5)*w*.5,y:y+h*.35,v:2+Math.random()*5,a:1})}
+  function drawSkidMarks(){skidMarks=skidMarks.filter(m=>m.life>0);skidMarks.forEach(m=>{ctx.globalAlpha=Math.min(.42,m.life*.45);ctx.fillStyle="#08090c";ctx.fillRect(m.x,m.y,m.w,m.h);m.life-=.012});ctx.globalAlpha=1}
+  function drawPlayer(){const y=H*.83,w=Math.max(34,W*.055),h=w*1.62;const x=W/2+playerX*W*.34;
+    if(Math.abs(driftAngle)>.08&&speed>75){for(const side of [-1,1])skidMarks.push({x:x+side*w*.31,y:y+h*.25,w:Math.max(2,w*.07),h:h*.28,life:1});if(skidMarks.length>90)skidMarks.splice(0,2)}
+    if(keys.Space&&nitro>0&&state==="race"){for(let i=0;i<3;i++)particles.push({x:x+(Math.random()-.5)*w*.5,y:y+h*.35,v:2+Math.random()*5,a:1})}
     particles=particles.filter(p=>p.a>.04);particles.forEach(p=>{p.y+=p.v;p.a*=.88;ctx.fillStyle="rgba(70,220,255,"+p.a+")";ctx.fillRect(p.x,p.y,3,8)});
-    car(x,y,w,h,selectedCar.color,true)}
-  function draw(){drawBackground();drawRoad();drawTraffic();drawPlayer();if(state==="race"&&speed>170){ctx.strokeStyle="rgba(220,240,255,.22)";ctx.lineWidth=1;for(let i=0;i<9;i++){const x=(i*137+distance*2)%W;ctx.beginPath();ctx.moveTo(x,H*.6);ctx.lineTo(x+(x-W/2)*.12,H*.9);ctx.stroke()}}}
-  function spawnTraffic(){const lanes=[-.72,0,.72],lane=lanes[Math.floor(Math.random()*3)];traffic.push({z:0,lane,color:["#e6a13a","#397ec0","#b8bdc6","#8a63bd"][Math.floor(Math.random()*4)],passed:false})}
+    car(x,y,w,h,selectedCar.color,true);
+    if(Math.abs(driftAngle)>.12&&state==="race"){ctx.save();ctx.textAlign="center";ctx.font="900 13px Inter";ctx.fillStyle="#ff596b";ctx.shadowColor="#ff173d";ctx.shadowBlur=12;ctx.fillText("DRIFT  +"+Math.floor(driftPoints),x,y-h*.72);ctx.restore()}
+  }
+  function draw(){drawBackground();drawRoad();drawSkidMarks();drawTraffic();drawPlayer();if(state==="race"&&speed>170){ctx.strokeStyle="rgba(220,240,255,.22)";ctx.lineWidth=1;for(let i=0;i<9;i++){const x=(i*137+distance*2)%W;ctx.beginPath();ctx.moveTo(x,H*.6);ctx.lineTo(x+(x-W/2)*.12,H*.9);ctx.stroke()}}}
+  function spawnTraffic(){const lanes=[-.72,0,.72],lane=lanes[Math.floor(Math.random()*3)];traffic.push({z:0,lane,targetLane:lane,color:["#e6a13a","#397ec0","#b8bdc6","#8a63bd"][Math.floor(Math.random()*4)],passed:false,think:.8+Math.random()*1.8,pace:.82+Math.random()*.42})}
   function update(dt){const accelerating=keys.ArrowUp||keys.KeyW,braking=keys.ArrowDown||keys.KeyS,boost=(keys.Space||keys.ShiftLeft)&&nitro>0;
     if(accelerating)speed+=selectedCar.accel*dt;else speed-=28*dt;if(braking)speed-=155*dt;
     if(boost&&speed>60){speed+=190*dt;nitro=Math.max(0,nitro-34*dt)}else nitro=Math.min(100,nitro+8*dt);
-    speed=Math.max(0,Math.min(maxSpeed,speed));const steer=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);playerX+=steer*dt*(.8+speed/190);playerX*=Math.pow(.985,dt*60);playerX=Math.max(-1.15,Math.min(1.15,playerX));
+    speed=Math.max(0,Math.min(maxSpeed,speed));
+    const steer=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
+    const drifting=(keys.KeyX||keys.KeyC)&&Math.abs(steer)>0&&speed>75;
+    playerX+=steer*dt*(.8+speed/190)*(drifting?1.48:1);
+    playerX*=Math.pow(drifting?.996:.985,dt*60);playerX=Math.max(-1.15,Math.min(1.15,playerX));
+    driftAngle+=(drifting?steer*.9-driftAngle:-driftAngle)*Math.min(1,dt*(drifting?5:3.8));
+    if(drifting){const earned=Math.round(speed*dt*.22);driftPoints+=earned;score+=earned;nitro=Math.min(100,nitro+dt*4)}else driftPoints=Math.max(0,driftPoints-dt*8);
     distance+=speed*dt*.8;score+=Math.round(speed*dt*.08);spawn-=dt;if(spawn<=0){spawnTraffic();spawn=Math.max(.65,1.7-speed/330)}
-    traffic.forEach(t=>{t.z+=dt*(.13+speed/850);if(!t.passed&&t.z>.84){t.passed=true;if(Math.abs(t.lane-playerX)<.35){speed*=.58;shake=10}else score+=250}});
+    traffic.forEach(t=>{t.think-=dt;if(t.think<=0){t.targetLane=[-.72,0,.72][Math.floor(Math.random()*3)];t.think=1+Math.random()*2}t.lane+=(t.targetLane-t.lane)*Math.min(1,dt*.7);t.z+=dt*(.13+speed/850)*t.pace;if(!t.passed&&t.z>.84){t.passed=true;if(Math.abs(t.lane-playerX)<.35){speed*=.58;shake=10;score=Math.max(0,score-100)}else score+=250}});
     traffic=traffic.filter(t=>t.z<1.12);shake=Math.max(0,shake-dt*20);
     lap=Math.min(3,Math.floor(distance/(totalRace/3))+1);ui.lap.textContent=lap;ui.speed.textContent=String(Math.round(speed)).padStart(3,"0");ui.gear.textContent=String(Math.max(1,Math.min(6,Math.ceil(speed/48))));ui.nitro.style.width=nitro+"%";$("nitro-pct").textContent=Math.round(nitro)+"%";
     if(distance>=totalRace)finish();
