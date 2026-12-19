@@ -124,7 +124,7 @@
     const steer=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
     const drifting=(keys.KeyX||keys.KeyC)&&Math.abs(steer)>0&&speed>75;
     playerX+=steer*dt*(.8+speed/190)*(drifting?1.48:1);
-    playerX*=Math.pow(drifting?.996:.985,dt*60);playerX=Math.max(-1.15,Math.min(1.15,playerX));
+    playerX*=Math.pow(drifting ? .996 : .985,dt*60);playerX=Math.max(-1.15,Math.min(1.15,playerX));
     driftAngle+=(drifting?steer*.9-driftAngle:-driftAngle)*Math.min(1,dt*(drifting?5:3.8));
     if(drifting){const earned=Math.round(speed*dt*.22);driftPoints+=earned;score+=earned;nitro=Math.min(100,nitro+dt*4)}else driftPoints=Math.max(0,driftPoints-dt*8);
     distance+=speed*dt*.8;score+=Math.round(speed*dt*.08);spawn-=dt;if(spawn<=0){spawnTraffic();spawn=Math.max(.65,1.7-speed/330)}
