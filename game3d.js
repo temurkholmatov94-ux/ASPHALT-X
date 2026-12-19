@@ -130,7 +130,7 @@
     function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
-    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,engineCtx=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null;
+    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
     function burstSparks(x,z,side){for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.045,5,5),new THREE.MeshBasicMaterial({color:i%3?0xffc45c:0xffffff}));m.position.set(x+(Math.random()-.5)*.8,.65+Math.random()*.8,z);scene.add(m);sparks.push({mesh:m,vx:side*(1+Math.random()*4)+(Math.random()-.5)*2,vy:1+Math.random()*3,vz:(Math.random()-.5)*5,life:.35+Math.random()*.35})}}
@@ -145,7 +145,7 @@
       squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=780;squealGain.gain.value=.0001;squealOsc.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
     }
     function audioUpdate(){if(!engineCtx)return;const t=engineCtx.currentTime;engineOsc.frequency.setTargetAtTime(48+speed*1.08,t,.08);engineGain.gain.setTargetAtTime(active?.045:.0001,t,.12);squealGain.gain.setTargetAtTime(drifting&&speed>65?.025:.0001,t,.08);squealOsc.frequency.setTargetAtTime(700+Math.abs(steer)*220,t,.1)}
-    function begin(){active=true;startAudio();speed=0;playerX=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
+    function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
@@ -169,13 +169,25 @@
         const gas=pressed.ArrowUp||pressed.KeyW,brake=pressed.ArrowDown||pressed.KeyS,nitro=pressed.Space||pressed.ShiftLeft;
         speed=Math.max(0,Math.min(280,speed+(gas?95:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
         steer=(pressed.ArrowLeft||pressed.KeyA?-1:0)+(pressed.ArrowRight||pressed.KeyD?1:0);
-        drifting=(pressed.KeyX||pressed.KeyC)&&Math.abs(steer)>0&&speed>70;
+        drifting=(pressed.KeyX||pressed.KeyC)&&Math.abs(steer)>0&&speed>55;
         playerImpactVX*=Math.exp(-3.4*dt);
         playerImpactYaw*=Math.exp(-4.2*dt);
-        playerX=THREE.MathUtils.clamp(playerX+(steer*dt*(8.5+(drifting?3:0)))+playerImpactVX*dt,-8,8);
-        player.position.x=THREE.MathUtils.damp(player.position.x,playerX,12,dt);
-        player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.22:.09),7,dt);
-        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*(drifting?.2:.07)+playerImpactYaw,6,dt);
+        // Drift carries lateral momentum until the driver counter-steers.
+        if(drifting){
+          driftVelocity+=steer*(7.5+speed*.035)*dt;
+          driftVelocity=THREE.MathUtils.clamp(driftVelocity,-10,10);
+          driftAngle=THREE.MathUtils.damp(driftAngle,steer*(.38+speed*.0008),3.8,dt);
+        }else{
+          driftVelocity*=Math.exp(-5.2*dt);
+          driftAngle=THREE.MathUtils.damp(driftAngle,0,5.5,dt);
+          driftVelocity+=steer*3.8*dt;
+        }
+        const steeringNudge=steer*(drifting?2.2:7.2)*dt;
+        playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
+        player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
+        // Point the nose into the corner while the rear swings outward.
+        player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.3:.075),drifting?4.5:7,dt);
+        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-driftAngle-steer*(drifting?.08:.035)+playerImpactYaw,drifting?4.2:6,dt);
         const wheelSpin=speed*dt*.075;
         player.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin);
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
