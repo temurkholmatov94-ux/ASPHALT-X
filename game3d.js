@@ -40,8 +40,8 @@
     const shopMats=[mat(0x172a3a,.2,.52),mat(0x263c4a,.16,.6),mat(0x3b3031,.12,.68)];
     const concrete=mat(0x777b80,.02,.92),treeBark=mat(0x594536,0,.95),leafMats=[mat(0x285d48,0,.95),mat(0x347354,0,.9)];
     const lampMetal=mat(0x252d38,.72,.38),lampGlow=new THREE.MeshBasicMaterial({color:0xffe2a8});
-    function makeCityBlock(index,z){
-      const block=new THREE.Group();block.position.z=z;
+    function makeCityBlock(index,z,parent=scenery,rotation=0,axis='z'){
+      const block=new THREE.Group();block.position[axis]=z;block.rotation.y=rotation;
       for(const side of [-1,1]){
         const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(7,.28,36),concrete);sidewalk.position.set(side*15.8,.02,0);block.add(sidewalk);
         const curb=new THREE.Mesh(new THREE.BoxGeometry(.28,.34,36),curbWhite);curb.position.set(side*12.55,.04,0);block.add(curb);
@@ -73,9 +73,27 @@
       parked.position.set((index%2?1:-1)*10.35,.015,index%3===0?-8:8);
       parked.rotation.y=index%2?Math.PI:0;
       block.add(parked);
-      scenery.add(block);
+      parent.add(block);
     }
     for(let i=0;i<16;i++)makeCityBlock(i,8-i*36);
+    // A second, perpendicular avenue with its own blocks on both sides.
+    const crossScenery=new THREE.Group();scene.add(crossScenery);
+    for(let i=0;i<16;i++)makeCityBlock(i+3,8-i*36,crossScenery,Math.PI/2,'x');
+    crossScenery.visible=false;
+    // Repeating east-west road segments keep the surface continuous after a 90-degree turn.
+    const crossRoads=new THREE.Group();scene.add(crossRoads);
+    for(let seg=-1;seg<=1;seg++){
+      const section=new THREE.Group();section.position.x=seg*560;
+      const surface=new THREE.Mesh(new THREE.PlaneGeometry(560,25),roadMat);surface.rotation.x=-Math.PI/2;surface.position.y=.008;section.add(surface);
+      for(let x=-270;x<280;x+=13)for(const z of [-7.35,-2.45,2.45,7.35]){
+        const dash=new THREE.Mesh(new THREE.BoxGeometry(5.4,.025,.12),lineMat);dash.position.set(x,.026,z);section.add(dash);
+      }
+      for(const z of [-12.55,12.55]){
+        const curb=new THREE.Mesh(new THREE.BoxGeometry(560,.28,.3),curbWhite);curb.position.set(0,.04,z);section.add(curb);
+      }
+      crossRoads.add(section);
+    }
+    crossRoads.visible=false;
     const intersectionGroup=new THREE.Group();scene.add(intersectionGroup);
     for(let z=-12;z>-500;z-=108){
       // Connected perpendicular streets at each downtown junction.
@@ -494,8 +512,13 @@
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         const worldStep=speed*dt*.72,worldX=-Math.sin(drivingHeading)*worldStep,worldZ=Math.cos(drivingHeading)*worldStep;
+        const eastWest=Math.abs(Math.sin(drivingHeading))>.72;
+        scenery.visible=!eastWest;crossScenery.visible=eastWest;crossRoads.visible=eastWest;intersectionGroup.visible=!eastWest;
+        dashGroup.visible=!eastWest;
         dashGroup.children.forEach(d=>{d.position.x+=worldX;d.position.z+=worldZ;if(d.position.z>12)d.position.z-=480;if(d.position.x>240)d.position.x=-240;if(d.position.x< -240)d.position.x=240});
         scenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=576;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
+        crossScenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>24)o.position.x-=576;if(o.position.x< -24)o.position.x+=576;if(o.position.z>260)o.position.z=-260;if(o.position.z< -260)o.position.z=260});
+        crossRoads.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>840)o.position.x-=1680;if(o.position.x< -840)o.position.x+=1680});
         intersectionGroup.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=540;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
         skyline.position.x+=worldX*.22;skyline.position.z+=worldZ*.22;if(skyline.position.z>80)skyline.position.z=-80;
         // Traffic movement and physical arcade collisions.
