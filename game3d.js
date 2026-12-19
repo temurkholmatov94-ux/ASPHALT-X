@@ -304,7 +304,7 @@
     function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
-    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false;
+    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,squealOsc=null,squealGain=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
     const driftSmoke=[];
@@ -333,37 +333,49 @@
       if(engineCtx){if(engineCtx.state==="suspended")engineCtx.resume();return}
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
       engineCtx=new AC();
-      engineOsc=engineCtx.createOscillator();engineGain=engineCtx.createGain();
-      const engineFilter=engineCtx.createBiquadFilter();engineFilter.type="lowpass";engineFilter.frequency.value=620;
-      engineOsc.type="sawtooth";engineOsc.frequency.value=58;engineGain.gain.value=.0001;
-      engineOsc.connect(engineFilter);engineFilter.connect(engineGain);engineGain.connect(engineCtx.destination);engineOsc.start();
-      // Turbocharger turbine: rising, airy whistle layered over the engine note.
+      // A deeper, aggressive 2JZ-inspired inline-six exhaust note.
+      engineOsc=engineCtx.createOscillator();engineGain=engineCtx.createGain();engineFilter=engineCtx.createBiquadFilter();
+      const harmonics=new Float32Array(12),partials=new Float32Array(12);
+      for(let i=1;i<12;i++){harmonics[i]=1/(i*.78);partials[i]=i%3===0?.16:0}
+      const sixCylinderWave=engineCtx.createPeriodicWave(harmonics,partials,{disableNormalization:false});
+      engineOsc.setPeriodicWave(sixCylinderWave);engineOsc.frequency.value=31;engineFilter.type="lowpass";engineFilter.frequency.value=780;engineFilter.Q.value=.8;
+      engineGain.gain.value=.0001;engineOsc.connect(engineFilter);engineFilter.connect(engineGain);engineGain.connect(engineCtx.destination);engineOsc.start();
+      // Higher exhaust rasp adds the metallic edge as revs climb.
+      engineOsc2=engineCtx.createOscillator();engineGain2=engineCtx.createGain();engineOsc2.type="triangle";engineOsc2.frequency.value=65;
+      const raspFilter=engineCtx.createBiquadFilter();raspFilter.type="bandpass";raspFilter.frequency.value=520;raspFilter.Q.value=.7;
+      engineGain2.gain.value=.0001;engineOsc2.connect(raspFilter);raspFilter.connect(engineGain2);engineGain2.connect(engineCtx.destination);engineOsc2.start();
+      // Turbo compressor whistle rises with boost pressure.
       turboOsc=engineCtx.createOscillator();turboGain=engineCtx.createGain();turboFilter=engineCtx.createBiquadFilter();
-      turboOsc.type="sine";turboOsc.frequency.value=680;turboFilter.type="bandpass";turboFilter.frequency.value=1250;turboFilter.Q.value=1.8;
+      turboOsc.type="sine";turboOsc.frequency.value=700;turboFilter.type="bandpass";turboFilter.frequency.value=1450;turboFilter.Q.value=2.2;
       turboGain.gain.value=.0001;turboOsc.connect(turboFilter);turboFilter.connect(turboGain);turboGain.connect(engineCtx.destination);turboOsc.start();
-      // Blow-off valve chirp, triggered when nitro/throttle boost is released.
-      blowoffOsc=engineCtx.createOscillator();blowoffGain=engineCtx.createGain();blowoffOsc.type="sawtooth";blowoffOsc.frequency.value=1150;
-      blowoffGain.gain.value=.0001;blowoffOsc.connect(blowoffGain);blowoffGain.connect(engineCtx.destination);blowoffOsc.start();
-      squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=780;squealGain.gain.value=.0001;squealOsc.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
+      // Short, airy turbo blow-off valve release.
+      blowoffOsc=engineCtx.createOscillator();blowoffGain=engineCtx.createGain();const blowFilter=engineCtx.createBiquadFilter();
+      blowoffOsc.type="sawtooth";blowoffOsc.frequency.value=1200;blowFilter.type="highpass";blowFilter.frequency.value=650;
+      blowoffGain.gain.value=.0001;blowoffOsc.connect(blowFilter);blowFilter.connect(blowoffGain);blowoffGain.connect(engineCtx.destination);blowoffOsc.start();
+      squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=780;
+      squealGain.gain.value=.0001;squealOsc.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
     }
     function audioUpdate(){
       if(!engineCtx)return;
       const t=engineCtx.currentTime,nitro=!!(pressed.Space||pressed.ShiftLeft),throttle=!!(pressed.ArrowUp||pressed.KeyW);
       const rpm=Math.min(1,speed/Math.max(1,tunedStats().topSpeed));
-      engineOsc.frequency.setTargetAtTime(48+speed*1.08,t,.08);
-      engineGain.gain.setTargetAtTime(active?(throttle?.052:.034):.0001,t,.12);
-      turboOsc.frequency.setTargetAtTime(620+rpm*1450+(nitro?520:0)+(throttle?180:0),t,.055);
-      turboFilter.frequency.setTargetAtTime(900+rpm*1900+(nitro?850:0),t,.07);
-      const spool=active?(.004+rpm*(throttle?.038:.018)+(nitro?.025:0)):.0001;
-      turboGain.gain.setTargetAtTime(spool,t,.09);
+      const revs=30+rpm*112+(throttle?rpm*24:0)+(nitro?22:0);
+      engineOsc.frequency.setTargetAtTime(revs,t,.045);
+      engineOsc2.frequency.setTargetAtTime(revs*2.02,t,.05);
+      engineFilter.frequency.setTargetAtTime(620+rpm*1750+(throttle?520:0),t,.06);
+      engineGain.gain.setTargetAtTime(active?(throttle?.115:.078):.0001,t,.09);
+      engineGain2.gain.setTargetAtTime(active?(throttle?.026:.012):.0001,t,.1);
+      turboOsc.frequency.setTargetAtTime(680+rpm*1650+(nitro?650:0)+(throttle?260:0),t,.045);
+      turboFilter.frequency.setTargetAtTime(1100+rpm*2300+(nitro?900:0),t,.06);
+      turboGain.gain.setTargetAtTime(active?(.001+rpm*(throttle?.052:.024)+(nitro?.035:0)):.0001,t,.075);
       squealGain.gain.setTargetAtTime(drifting&&speed>65?.025:.0001,t,.08);
       squealOsc.frequency.setTargetAtTime(700+Math.abs(steer)*220,t,.1);
-      if(previousNitro&&!nitro){
+      if((previousNitro&&!nitro)||(previousThrottle&&!throttle&&speed>35)){
         blowoffOsc.frequency.cancelScheduledValues(t);blowoffGain.gain.cancelScheduledValues(t);
-        blowoffOsc.frequency.setValueAtTime(1450,t);blowoffOsc.frequency.exponentialRampToValueAtTime(420,t+.19);
-        blowoffGain.gain.setValueAtTime(.0001,t);blowoffGain.gain.exponentialRampToValueAtTime(.035,t+.018);blowoffGain.gain.exponentialRampToValueAtTime(.0001,t+.24);
+        blowoffOsc.frequency.setValueAtTime(1550,t);blowoffOsc.frequency.exponentialRampToValueAtTime(390,t+.22);
+        blowoffGain.gain.setValueAtTime(.0001,t);blowoffGain.gain.exponentialRampToValueAtTime(.045,t+.018);blowoffGain.gain.exponentialRampToValueAtTime(.0001,t+.29);
       }
-      previousNitro=nitro;
+      previousNitro=nitro;previousThrottle=throttle;
     }
     function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
