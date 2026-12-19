@@ -209,18 +209,46 @@
       titan:{name:"TITAN GT-R",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
     };
     let selectedCar=carProfiles.vortex;
+    const tuning={engine:0,tyres:0,aero:0,paint:"stock"};
+    const paintColors={red:0xf12643,blue:0x168eea,green:0x17a96d,purple:0x8b55db,gold:0xd9a441,white:0xe8edf4,black:0x171b24};
+    function tunedStats(){return {topSpeed:selectedCar.topSpeed+tuning.engine*12+tuning.aero*2,accel:selectedCar.accel+tuning.engine*13,handling:selectedCar.handling*(1+tuning.tyres*.075+tuning.aero*.045),drift:selectedCar.drift*(1+tuning.tyres*.035)}}
     let player=makeCar(selectedCar.color,'vortex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);
-    function chooseCar(id){
-      const profile=carProfiles[id];if(!profile)return;
-      selectedCar=profile;
-      const replacement=makeCar(profile.color,id);
-      replacement.scale.set(.84*profile.width,.84,.84*profile.length);
+    function refreshTunedCar(){
+      const color=tuning.paint==="stock"?selectedCar.color:paintColors[tuning.paint];
+      const style=Object.keys(carProfiles).find(k=>carProfiles[k]===selectedCar)||"vortex";
+      const replacement=makeCar(color,style);
+      replacement.scale.set(.84*selectedCar.width,.84,.84*selectedCar.length);
       replacement.position.set(player.position.x,0,4);
       scene.remove(player);player=replacement;scene.add(player);
+    }
+    function updateTuningUI(){
+      const stats=tunedStats(),put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+      put("tune-speed",Math.round(stats.topSpeed));put("tune-accel",Math.round(stats.accel));put("tune-handling",Math.round(stats.handling*88));
+      const total=tuning.engine+tuning.tyres+tuning.aero;
+      put("tune-level",total===0?"STOCK":"STAGE "+total);
+      put("tuning-selected",selectedCar.name+" · "+(total===0?"STOCK":"CUSTOM BUILD"));
+    }
+    function applyTuning(){
+      tuning.engine=Number(document.getElementById("tune-engine")?.value||0);
+      tuning.tyres=Number(document.getElementById("tune-tyres")?.value||0);
+      tuning.aero=Number(document.getElementById("tune-aero")?.value||0);
+      tuning.paint=document.getElementById("tune-paint")?.value||"stock";
+      refreshTunedCar();updateTuningUI();
+    }
+    ["tune-engine","tune-tyres","tune-aero","tune-paint"].forEach(id=>document.getElementById(id)?.addEventListener("change",applyTuning));
+    document.getElementById("tune-reset")?.addEventListener("click",()=>{
+      ["tune-engine","tune-tyres","tune-aero"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="0"});
+      const paint=document.getElementById("tune-paint");if(paint)paint.value="stock";
+      applyTuning();
+    });
+    updateTuningUI();
+    function chooseCar(id){
+      const profile=carProfiles[id];if(!profile)return;
+      selectedCar=profile;refreshTunedCar();updateTuningUI();
+      const selector=document.getElementById("car-select");if(selector)selector.value=id;
       document.querySelectorAll(".car-card[data-car]").forEach(card=>{
         const chosen=card.dataset.car===id;card.classList.toggle("selected",chosen);card.setAttribute("aria-pressed",String(chosen));
       });
-      const selector=document.getElementById("car-select");if(selector)selector.value=id;
     }
     document.querySelectorAll(".car-card[data-car]").forEach(card=>{
       const select=()=>chooseCar(card.dataset.car);
@@ -302,14 +330,14 @@
       if(active&&((pauseLayer&&!pauseLayer.classList.contains("hidden"))||(finishLayer&&!finishLayer.classList.contains("hidden"))))active=false;
       if(active){
         const gas=pressed.ArrowUp||pressed.KeyW,brake=pressed.ArrowDown||pressed.KeyS,nitro=pressed.Space||pressed.ShiftLeft;
-        speed=Math.max(0,Math.min(selectedCar.topSpeed,speed+(gas?selectedCar.accel:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
+        speed=Math.max(0,Math.min(tunedStats().topSpeed,speed+(gas?tunedStats().accel:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
         steer=(pressed.ArrowLeft||pressed.KeyA?-1:0)+(pressed.ArrowRight||pressed.KeyD?1:0);
         drifting=(pressed.KeyX||pressed.KeyC)&&Math.abs(steer)>0&&speed>55;
         playerImpactVX*=Math.exp(-3.4*dt);
         playerImpactYaw*=Math.exp(-4.2*dt);
         // Drift carries lateral momentum until the driver counter-steers.
         if(drifting){
-          driftVelocity+=steer*(7.5+speed*.035)*selectedCar.drift*dt;
+          driftVelocity+=steer*(7.5+speed*.035)*tunedStats().drift*dt;
           driftVelocity=THREE.MathUtils.clamp(driftVelocity,-10,10);
           driftAngle=THREE.MathUtils.damp(driftAngle,steer*(.38+speed*.0008),3.8,dt);
         }else{
@@ -322,7 +350,7 @@
           if(driftSmokeClock>.075){addDriftSmoke();driftSmokeClock=0}
           if(skidClock>.085){addSkidMarks();skidClock=0}
         }else{driftSmokeClock=0;skidClock=0}
-        const steeringNudge=steer*(drifting?2.2:7.2)*selectedCar.handling*dt;
+        const steeringNudge=steer*(drifting?2.2:7.2)*tunedStats().handling*dt;
         playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
         // Point the nose into the corner while the rear swings outward.
