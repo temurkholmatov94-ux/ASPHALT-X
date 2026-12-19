@@ -204,12 +204,12 @@
       return root;
     }
     const carProfiles={
-      vortex:{name:"JDM TUNER COUPE",color:0xe9233e,topSpeed:280,accel:95,handling:1.0,drift:1.0,width:1,length:1},
-      pulse:{name:"GT RACE CAR",color:0x18a9ed,topSpeed:265,accel:125,handling:.92,drift:.95,width:.96,length:.98},
-      apex:{name:"SUPERCAR GT",color:0xe6a13a,topSpeed:310,accel:82,handling:.82,drift:.9,width:1.02,length:1.04},
-      venom:{name:"TRACK SPEC GT",color:0x24bd78,topSpeed:290,accel:100,handling:1.18,drift:1.04,width:1.04,length:.98},
-      phantom:{name:"DRIFT TUNER",color:0x9865e8,topSpeed:275,accel:92,handling:1.02,drift:1.35,width:.98,length:1.08},
-      titan:{name:"ENDURANCE GT",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
+      vortex:{name:"JDM TUNER SPORTS CAR",color:0xe9233e,topSpeed:280,accel:95,handling:1.0,drift:1.0,width:1,length:1},
+      pulse:{name:"BLUE SPORTS CAR",color:0x18a9ed,topSpeed:265,accel:125,handling:.92,drift:.95,width:.96,length:.98},
+      apex:{name:"ORANGE SUPERCAR",color:0xe6a13a,topSpeed:310,accel:82,handling:.82,drift:.9,width:1.02,length:1.04},
+      venom:{name:"GRAY SPORTS CAR",color:0x24bd78,topSpeed:290,accel:100,handling:1.18,drift:1.04,width:1.04,length:.98},
+      phantom:{name:"DRIFT SEDAN",color:0x9865e8,topSpeed:275,accel:92,handling:1.02,drift:1.35,width:.98,length:1.08},
+      titan:{name:"WHITE SPORTS CAR",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
     };
     // CC0 realistic GLB vehicles; procedural cars remain as a loading fallback.
     const gltfLoader=new GLTFLoader();
