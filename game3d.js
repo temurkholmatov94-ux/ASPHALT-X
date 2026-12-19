@@ -5,12 +5,12 @@
   try{
     const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
     const {GLTFLoader}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
-    const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
     renderer.setSize(stage.clientWidth,stage.clientHeight);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.12;
+    renderer.toneMappingExposure=1.28;
     renderer.domElement.id="game3d";
     renderer.domElement.setAttribute("aria-label","ASPHALT-X real-time 3D racing scene");
     stage.insertBefore(renderer.domElement,stage.firstChild);
@@ -20,9 +20,9 @@
     scene.fog=new THREE.FogExp2(0x18263b,.0031);
     const camera=new THREE.PerspectiveCamera(70,stage.clientWidth/stage.clientHeight,.1,500);
     camera.position.set(0,5.15,14.2);
-    const hemi=new THREE.HemisphereLight(0xc7ddff,0x25202b,2.35);scene.add(hemi);
-    const sun=new THREE.DirectionalLight(0xffdfc4,3.0);sun.position.set(-18,32,12);scene.add(sun);
-    const fill=new THREE.DirectionalLight(0x638dff,.48);fill.position.set(20,12,-30);scene.add(fill);
+    const hemi=new THREE.HemisphereLight(0xdceaff,0x17131a,2.0);scene.add(hemi);
+    const sun=new THREE.DirectionalLight(0xffe8d5,3.6);sun.position.set(-18,32,12);sun.castShadow=true;scene.add(sun);
+    const fill=new THREE.DirectionalLight(0x8ebcff,.8);fill.position.set(20,12,-30);scene.add(fill);
     const redLight=new THREE.PointLight(0xff183c,22,34);redLight.position.set(0,2,4);scene.add(redLight);
     const mat=(color,metalness=0,roughness=.6)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
     const roadMat=mat(0x30343d,.22,.72),lineMat=mat(0xf0f3fa,.12,.48),redMat=mat(0xff1742,.55,.24),blackMat=mat(0x080a10,.42,.32),glassMat=new THREE.MeshPhysicalMaterial({color:0x10283c,metalness:.55,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
@@ -246,7 +246,7 @@
     };
     // CC0 realistic GLB vehicles; procedural cars remain as a loading fallback.
     const gltfLoader=new GLTFLoader();
-    const carAssetUrls={vortex:"https://cdn.mint.gg/owned-artifacts/925ca97df63c57783b5a6fa5c456f2c91a097e42342f5af345553e3425cda555",pulse:"https://cdn.mint.gg/owned-artifacts/ae7f89e79ee0f1ac526fe373eaf9c452a6e4840aebdeeca741fa8aac7dd50947",apex:"https://cdn.mint.gg/owned-artifacts/aaf9f259c48b347ee9a6cd24e5f0cbcd5926c8b4fe7af542b1937079cbb38166",venom:"https://cdn.mint.gg/owned-artifacts/8613efbd52c92ba1b9c577dc3845483bdc53861edad274584ec178b602b27cef",phantom:"https://cdn.mint.gg/owned-artifacts/495f3c9bf3c505d59c74d64dcfb11f2864bf28befeef77b4efad1705df8cfc01",titan:"https://cdn.mint.gg/owned-artifacts/acc954efb46bff72fba0f3f1135e5a658b6bce6c5882ff1c2259c78f5ab1bfe4"};
+    const carAssetUrls={vortex:"https://cdn.mint.gg/owned-artifacts/976c83fc5cb1b2fa07eb22a3b938efe95ad8bdb77c5e1650950ce33d3a4da6d6",pulse:"https://cdn.mint.gg/owned-artifacts/5fd14cf8dd82a15b4716da69bd19d70293fa63db75b1f017f960e8b5439fff87",apex:"https://cdn.mint.gg/owned-artifacts/aea794d9f72dc46ad1dbde93db24a3e51704af4e9482fdbe6dbda56c66b9b322",venom:"https://cdn.mint.gg/owned-artifacts/8613efbd52c92ba1b9c577dc3845483bdc53861edad274584ec178b602b27cef",phantom:"https://cdn.mint.gg/owned-artifacts/a48562173ee793d79703636cb0ccc623ae9b75bd3299837797fbad45f7dc6946",titan:"https://cdn.mint.gg/owned-artifacts/acc954efb46bff72fba0f3f1135e5a658b6bce6c5882ff1c2259c78f5ab1bfe4"};
     const loadedCarAssets=new Map();
     const failedCarAssets=new Set();
     function applyRealCarModel(root,style="vortex"){
