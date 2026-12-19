@@ -118,7 +118,7 @@
     distance+=speed*dt*.8;score+=Math.round(speed*dt*.08);spawn-=dt;if(spawn<=0){spawnTraffic();spawn=Math.max(.65,1.7-speed/330)}
     traffic.forEach(t=>{t.z+=dt*(.13+speed/850);if(!t.passed&&t.z>.84){t.passed=true;if(Math.abs(t.lane-playerX)<.35){speed*=.58;shake=10}else score+=250}});
     traffic=traffic.filter(t=>t.z<1.12);shake=Math.max(0,shake-dt*20);
-    lap=Math.min(3,Math.floor(distance/(totalRace/3))+1);ui.lap.textContent=lap;ui.speed.textContent=String(Math.round(speed)).padStart(3,"0");ui.gear.textContent=String(Math.max(1,Math.min(6,Math.ceil(speed/48))));ui.nitro.style.width=nitro+"%";ui.nitroPct=Math.round(nitro)+"%";$("nitro-pct").textContent=Math.round(nitro)+"%";
+    lap=Math.min(3,Math.floor(distance/(totalRace/3))+1);ui.lap.textContent=lap;ui.speed.textContent=String(Math.round(speed)).padStart(3,"0");ui.gear.textContent=String(Math.max(1,Math.min(6,Math.ceil(speed/48))));ui.nitro.style.width=nitro+"%";$("nitro-pct").textContent=Math.round(nitro)+"%";
     if(distance>=totalRace)finish();
     if(Math.abs(playerX)>1.02)speed=Math.max(45,speed-80*dt);
   }
@@ -129,6 +129,6 @@
   addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();if(e.code==="KeyP"&&!e.repeat)pause();if(e.code==="Enter"&&state==="menu")reset()});
   addEventListener("keyup",e=>keys[e.code]=false);addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
   function bindHold(id,code){const el=$(id);const on=e=>{e.preventDefault();keys[code]=true};const off=e=>{e.preventDefault();keys[code]=false};el.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(n=>el.addEventListener(n,off))}
-  bindHold("left-btn","ArrowLeft");bindHold("right-btn","ArrowRight");bindHold("nitro-btn","Space");
+  bindHold("left-btn","ArrowLeft");bindHold("right-btn","ArrowRight");bindHold("nitro-btn","Space");bindHold("gas-btn","ArrowUp");bindHold("brake-btn","ArrowDown");
   draw();
 })();
