@@ -532,7 +532,6 @@
           playerX=0;player.position.x=0;
           driftVelocity=0;driftAngle=0;
         }
-        turnCooldown=Math.max(0,turnCooldown-dt);
         const targetHeading=Math.round(drivingHeading/(Math.PI/2))*(Math.PI/2);
         drivingHeading=THREE.MathUtils.damp(drivingHeading,targetHeading,turning?7:5.5,dt);
         const steeringNudge=steer*(drifting?2.2:7.2)*tunedStats().handling*dt;
