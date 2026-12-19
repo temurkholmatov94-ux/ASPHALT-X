@@ -96,6 +96,8 @@
     function animate(now){
       requestAnimationFrame(animate);
       const dt=Math.min(.04,(now-last)/1000||0);last=now;
+      const pauseLayer=document.getElementById("pause-layer"),finishLayer=document.getElementById("finish-layer");
+      if(active&&((pauseLayer&&!pauseLayer.classList.contains("hidden"))||(finishLayer&&!finishLayer.classList.contains("hidden"))))active=false;
       if(active){
         const gas=pressed.ArrowUp||pressed.KeyW,brake=pressed.ArrowDown||pressed.KeyS,nitro=pressed.Space||pressed.ShiftLeft;
         speed=Math.max(0,Math.min(280,speed+(gas?95:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
