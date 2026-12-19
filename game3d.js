@@ -116,11 +116,13 @@
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
     document.getElementById("pause-layer")?.addEventListener("transitionend",()=>{if(!document.getElementById("pause-layer").classList.contains("hidden"))active=false});
-    window.addEventListener("keydown",e=>{const code=e.code||({ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight"}[e.key]);if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(code))e.preventDefault();pressed[code]=true;if(code==="ArrowUp"||code==="ArrowDown"||code==="ArrowLeft"||code==="ArrowRight"||code==="Space")startAudio()},{capture:true});
-    window.addEventListener("keyup",e=>{pressed[e.code]=false;pressed[e.key]=false},{capture:true});
+    const keyMap={ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight",ArrowUp:"ArrowUp",ArrowDown:"ArrowDown"," ":"Space",a:"KeyA",A:"KeyA",d:"KeyD",D:"KeyD",w:"KeyW",W:"KeyW",s:"KeyS",S:"KeyS",x:"KeyX",X:"KeyX"};
+    const keyCode=e=>keyMap[e.key]||e.code||e.key;
+    window.addEventListener("keydown",e=>{const code=keyCode(e);if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(code))e.preventDefault();pressed[code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(code))startAudio()},{capture:true});
+    window.addEventListener("keyup",e=>{const code=keyCode(e);pressed[code]=false;pressed[e.code]=false;pressed[e.key]=false},{capture:true});
     window.addEventListener("blur",()=>{Object.keys(pressed).forEach(k=>pressed[k]=false)});
     const controls=[["left-btn","ArrowLeft"],["right-btn","ArrowRight"],["gas-btn","ArrowUp"],["brake-btn","ArrowDown"],["nitro-btn","Space"]];
-    controls.forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;el.addEventListener("pointerdown",()=>{pressed[key]=true;startAudio()});["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,()=>pressed[key]=false))});
+    controls.forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;el.style.touchAction="none";el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);pressed[key]=true;startAudio()});const release=e=>{pressed[key]=false;if(e.pointerId!==undefined&&el.hasPointerCapture?.(e.pointerId))el.releasePointerCapture(e.pointerId)};["pointerup","pointercancel","lostpointercapture"].forEach(n=>el.addEventListener(n,release))});
     const clock=new THREE.Clock();
     function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
     window.addEventListener("resize",resize);new ResizeObserver(resize).observe(stage);
@@ -134,7 +136,7 @@
         speed=Math.max(0,Math.min(280,speed+(gas?95:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
         steer=(pressed.ArrowLeft||pressed.KeyA?-1:0)+(pressed.ArrowRight||pressed.KeyD?1:0);
         drifting=(pressed.KeyX||pressed.KeyC)&&Math.abs(steer)>0&&speed>70;
-        playerX=THREE.MathUtils.clamp(playerX+steer*dt*(5.8+(drifting?2.4:0)),-7.1,7.1);
+        playerX=THREE.MathUtils.clamp(playerX+steer*dt*(8.5+(drifting?3:0)),-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,12,dt);
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.22:.09),7,dt);
         player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*(drifting?.2:.07),6,dt);
@@ -145,7 +147,7 @@
         dashGroup.children.forEach(d=>{d.position.z+=speed*dt*.72;if(d.position.z>12)d.position.z=-480});
         scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>16)o.position.z=-480});
         rivals.forEach((r,i)=>{r.position.z+=speed*dt*.55+dt*(9+i%3*3);if(r.position.z>18){r.position.z=-120-Math.random()*100;r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)]}r.position.x+=Math.sin(now*.0005+i)*dt*.25});
-        camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.42,3.8,dt);
+        camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.18,3.8,dt);
         camera.position.y=THREE.MathUtils.damp(camera.position.y,4.35+(drifting?.22:0),3.4,dt);
         camera.lookAt(player.position.x*.2,.85,-14);
         redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
