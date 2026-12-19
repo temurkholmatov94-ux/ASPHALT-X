@@ -85,7 +85,7 @@
       const sidewalkEdge=new THREE.Mesh(new THREE.BoxGeometry(150,.16,.65),concrete);
       sidewalkEdge.position.set(0,.04,z-9.3);intersectionGroup.add(sidewalkEdge);
       const sidewalkEdge2=sidewalkEdge.clone();sidewalkEdge2.position.z=z+9.3;intersectionGroup.add(sidewalkEdge2);
-      const cross=new THREE.Group();cross.position.z=z;
+      const cross=new THREE.Group();cross.position.z=z;cross.userData.junction=true;
       for(let row=0;row<7;row++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(22,.035,.72),lineMat);stripe.position.set(0,.035,row*1.12-3.4);cross.add(stripe)}
       for(const side of [-1,1]){
         const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,5.5,8),lampMetal);pole.position.set(side*11.3,2.75,-7);cross.add(pole);
@@ -343,7 +343,7 @@
     function spawnRival(){const style=["vortex","pulse","apex","venom","phantom","titan"][rivals.length%6];const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)],style);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);applyRealCarModel(c,style);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
-    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
+    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drivingHeading=0,turning=false,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
     const driftSmoke=[];
@@ -433,7 +433,7 @@
       nitroNoiseFilter.frequency.setTargetAtTime(180+rpm*100,t,.1);
       nitroNoiseGain.gain.setTargetAtTime(active&&nitro?.022:.0001,t,.1);
     }
-    function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
+    function begin(){active=true;startAudio();speed=0;playerX=0;drivingHeading=0;turning=false;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
@@ -475,18 +475,27 @@
           if(driftSmokeClock>.075){addDriftSmoke();driftSmokeClock=0}
           if(skidClock>.085){addSkidMarks();skidClock=0}
         }else{driftSmokeClock=0;skidClock=0}
+        // Steering now changes the car's heading as well as its lane.
+        // At a junction, holding left/right commits to a broad 90-degree city turn.
+        const junctionNear=intersectionGroup.children.some(o=>o.userData.junction&&Math.abs(o.position.z-player.position.z)<8);
+        turning=junctionNear&&Math.abs(steer)>0&&speed>18;
+        if(turning)drivingHeading=THREE.MathUtils.clamp(drivingHeading+steer*dt*1.35,-Math.PI/2,Math.PI/2);
+        else drivingHeading=THREE.MathUtils.damp(drivingHeading,0,Math.abs(steer)>.1?1.1:2.2,dt);
         const steeringNudge=steer*(drifting?2.2:7.2)*tunedStats().handling*dt;
         playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
         // Point the nose into the corner while the rear swings outward.
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.3:.075),drifting?4.5:7,dt);
-        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-driftAngle-steer*(drifting?.08:.035)+playerImpactYaw,drifting?4.2:6,dt);
+        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,drivingHeading-driftAngle-steer*(drifting?.08:.035)+playerImpactYaw,drifting?4.2:6,dt);
         const wheelSpin=speed*dt*.075;
         player.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin);
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
-        dashGroup.children.forEach(d=>{d.position.z+=speed*dt*.72;if(d.position.z>12)d.position.z=-480});
-        scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>24)o.position.z-=576});intersectionGroup.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>24)o.position.z-=540});skyline.position.z+=speed*dt*.22;if(skyline.position.z>80)skyline.position.z=-80;
+        const worldStep=speed*dt*.72,worldX=Math.sin(drivingHeading)*worldStep,worldZ=Math.cos(drivingHeading)*worldStep;
+        dashGroup.children.forEach(d=>{d.position.x+=worldX;d.position.z+=worldZ;if(d.position.z>12)d.position.z-=480;if(d.position.x>240)d.position.x=-240;if(d.position.x< -240)d.position.x=240});
+        scenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=576;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
+        intersectionGroup.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=540;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
+        skyline.position.x+=worldX*.22;skyline.position.z+=worldZ*.22;if(skyline.position.z>80)skyline.position.z=-80;
         // Traffic movement and physical arcade collisions.
         rivals.forEach((r,i)=>{
           const u=r.userData;
