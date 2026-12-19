@@ -92,20 +92,30 @@
     for(const row of [-1,0,1])for(let seg=-1;seg<=1;seg++){
       const section=new THREE.Group();section.position.set(seg*560,0,row*160);
       const surface=new THREE.Mesh(new THREE.PlaneGeometry(560,25),roadMat);surface.rotation.x=-Math.PI/2;surface.position.y=.008;section.add(surface);
-      for(let x=-270;x<280;x+=13)for(const z of [-7.35,-2.45,2.45,7.35]){
-        const dash=new THREE.Mesh(new THREE.BoxGeometry(5.4,.025,.12),lineMat);dash.position.set(x,.026,z);section.add(dash);
+      // High-contrast lane paint: solid road edges and broken lane dividers.
+      const edgeMat=new THREE.MeshBasicMaterial({color:0xf4f4ed});
+      const centerMat=new THREE.MeshBasicMaterial({color:0xf7f0d8});
+      for(const z of [-11.1,11.1]){
+        const edge=new THREE.Mesh(new THREE.BoxGeometry(560,.045,.22),edgeMat);edge.position.set(0,.045,z);section.add(edge);
       }
-      for(const z of [-12.55,12.55]){
-        const curb=new THREE.Mesh(new THREE.BoxGeometry(560,.28,.3),curbWhite);curb.position.set(0,.04,z);section.add(curb);
+      for(let x=-270;x<280;x+=15)for(const z of [-5.55,0,5.55]){
+        const dash=new THREE.Mesh(new THREE.BoxGeometry(6.4,.05,.2),centerMat);dash.position.set(x,.05,z);section.add(dash);
+      }
+      for(const z of [-12.7,12.7]){
+        const curb=new THREE.Mesh(new THREE.BoxGeometry(560,.32,.42),curbWhite);curb.position.set(0,.04,z);section.add(curb);
+        const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(560,.22,5.5),concrete);sidewalk.position.set(0,-.04,z+(z>0?3:-3));section.add(sidewalk);
       }
       crossRoads.add(section);
     }
     const eastJunctions=new THREE.Group();scene.add(eastJunctions);
     for(let x=-540;x<=540;x+=108)for(const row of [-1,0,1]){
       const junction=new THREE.Group();junction.position.set(x,0,row*160);
-      const connector=new THREE.Mesh(new THREE.PlaneGeometry(18,150),roadMat);connector.rotation.x=-Math.PI/2;connector.position.y=.014;junction.add(connector);
+      const connector=new THREE.Mesh(new THREE.PlaneGeometry(25,150),roadMat);connector.rotation.x=-Math.PI/2;connector.position.y=.014;junction.add(connector);
+      for(const edgeX of [-11.1,11.1]){
+        const edge=new THREE.Mesh(new THREE.BoxGeometry(.22,.045,150),new THREE.MeshBasicMaterial({color:0xf4f4ed}));edge.position.set(edgeX,.045,0);junction.add(edge);
+      }
       for(let k=0;k<7;k++){
-        const stripe=new THREE.Mesh(new THREE.BoxGeometry(.72,.035,22),lineMat);stripe.position.set(-7.5+k*2.5,.04,0);junction.add(stripe);
+        const stripe=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,22),new THREE.MeshBasicMaterial({color:0xf7f0d8}));stripe.position.set(-7.5+k*2.5,.05,0);junction.add(stripe);
       }
       eastJunctions.add(junction);
     }
