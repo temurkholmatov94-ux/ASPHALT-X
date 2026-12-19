@@ -107,11 +107,11 @@
     moon.position.set(35,34,-235);scene.add(moon);
     const horizonGlow=new THREE.Mesh(new THREE.PlaneGeometry(110,18),new THREE.MeshBasicMaterial({color:0x174a70,transparent:true,opacity:.42}));
     horizonGlow.position.set(28,7,-245);scene.add(horizonGlow);
-    function makeCar(color=0xe9233e,style='vortex'){
+    function makeCar(color=0xe9233e,style='vortex',custom={}){
       const root=new THREE.Group();
       const design={vortex:{width:1,length:1,roof:1,wing:1.0,wheel:.43,spokes:10},pulse:{width:.94,length:.98,roof:.92,wing:.65,wheel:.4,spokes:8},apex:{width:1.08,length:1.08,roof:.82,wing:1.5,wheel:.46,spokes:12},venom:{width:1.12,length:1.0,roof:.88,wing:1.35,wheel:.45,spokes:10},phantom:{width:1.02,length:1.06,roof:.94,wing:1.15,wheel:.44,spokes:6},titan:{width:1.16,length:1.12,roof:1.08,wing:.9,wheel:.48,spokes:10}}[style]||{width:1,length:1,roof:1,wing:1,wheel:.43,spokes:10};
       const paint=new THREE.MeshPhysicalMaterial({color,metalness:.72,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
-      const carbon=mat(0x080a0e,.72,.24),rubber=mat(0x08090c,.05,.92),alloy=mat(0xc5d0dc,.95,.18);
+      const carbon=mat(0x080a0e,.72,.24),rubber=mat(0x08090c,.05,.92),alloy=mat(custom.rims==='black'?0x151922:custom.rims==='gold'?0xd7a443:custom.rims==='red'?0xc72a43:0xc5d0dc,.95,.18);
       const glass=new THREE.MeshPhysicalMaterial({color:0x071725,metalness:.48,roughness:.1,clearcoat:1,clearcoatRoughness:.04});
       const head=new THREE.MeshBasicMaterial({color:0xeaf8ff}),tail=new THREE.MeshBasicMaterial({color:0xff123d});
       const dark=mat(0x141a22,.45,.32),vent=mat(0x030507,.25,.5);
@@ -170,10 +170,10 @@
         const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.12,16),alloy);exhaust.rotation.x=Math.PI/2;exhaust.position.set(x*.72,.48,2.04);root.add(exhaust);
       }
       // Fixed active aero wing and subtle underbody glow.
-      const wing=new THREE.Mesh(new THREE.BoxGeometry(2.12*design.wing,.075,.32),carbon);wing.position.set(0,1.23,1.76);root.add(wing);
+      const wingWidth=custom.spoiler==='large'?2.65:custom.spoiler==='low'?1.82:2.12;const wing=new THREE.Mesh(new THREE.BoxGeometry(wingWidth*design.wing,.075,.32),carbon);wing.position.set(0,custom.spoiler==='low'?1.12:1.23,1.76);root.add(wing);
       for(const x of [-.72,.72]){const support=new THREE.Mesh(new THREE.BoxGeometry(.055,.34,.07),alloy);support.position.set(x,1.06,1.7);root.add(support)}
-      const underglow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,3.35),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,side:THREE.DoubleSide}));underglow.rotation.x=-Math.PI/2;underglow.position.y=.17;root.add(underglow);
-      const glow=new THREE.PointLight(color,1.8,6);glow.position.set(0,.32,1.2);root.add(glow);
+      const neonColor=custom.neon==='blue'?0x16cfff:custom.neon==='purple'?0xa855f7:custom.neon==='green'?0x21e69a:custom.neon==='gold'?0xffc247:color;const underglow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,3.35),new THREE.MeshBasicMaterial({color:neonColor,transparent:true,opacity:custom.neon==='off'?.015:.23,side:THREE.DoubleSide}));underglow.rotation.x=-Math.PI/2;underglow.position.y=.17;root.add(underglow);
+      const glow=new THREE.PointLight(neonColor,custom.neon==='off'?.15:2.8,7);glow.position.set(0,.32,1.2);root.add(glow);
       // Model-specific aero packages and body accents.
       if(style==="apex"||style==="venom"){
         for(const side of [-1,1]){
@@ -211,14 +211,14 @@
       titan:{name:"TITAN GT-R",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
     };
     let selectedCar=carProfiles.vortex;
-    const tuning={engine:0,tyres:0,aero:0,paint:"stock"};
+    const tuning={engine:0,tyres:0,aero:0,paint:"stock",kit:"factory",rims:"silver",neon:"off",spoiler:"standard",ride:"normal"};
     const paintColors={red:0xf12643,blue:0x168eea,green:0x17a96d,purple:0x8b55db,gold:0xd9a441,white:0xe8edf4,black:0x171b24};
     function tunedStats(){return {topSpeed:selectedCar.topSpeed+tuning.engine*12+tuning.aero*2,accel:selectedCar.accel+tuning.engine*13,handling:selectedCar.handling*(1+tuning.tyres*.075+tuning.aero*.045),drift:selectedCar.drift*(1+tuning.tyres*.035)}}
     let player=makeCar(selectedCar.color,'vortex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);
     function refreshTunedCar(){
       const color=tuning.paint==="stock"?selectedCar.color:paintColors[tuning.paint];
       const style=Object.keys(carProfiles).find(k=>carProfiles[k]===selectedCar)||"vortex";
-      const replacement=makeCar(color,style);
+      const replacement=makeCar(color,style,tuning);
       replacement.scale.set(.84*selectedCar.width,.84,.84*selectedCar.length);
       replacement.position.set(player.position.x,0,4);
       scene.remove(player);player=replacement;scene.add(player);
@@ -242,7 +242,7 @@
       tuning.ride=document.getElementById("tune-ride")?.value||"normal";
       refreshTunedCar();updateTuningUI();
     }
-    ["tune-engine","tune-tyres","tune-aero","tune-paint"].forEach(id=>document.getElementById(id)?.addEventListener("change",applyTuning));
+    ["tune-engine","tune-tyres","tune-aero","tune-paint","tune-kit","tune-rims","tune-neon","tune-spoiler","tune-ride"].forEach(id=>document.getElementById(id)?.addEventListener("change",applyTuning));
     document.getElementById("tune-reset")?.addEventListener("click",()=>{
       ["tune-engine","tune-tyres","tune-aero"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="0"});
       const paint=document.getElementById("tune-paint");if(paint)paint.value="stock";
