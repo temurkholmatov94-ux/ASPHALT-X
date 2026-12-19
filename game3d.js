@@ -309,7 +309,7 @@
       updateRemote(payload){
         if(!payload?.playerId)return;
         let car=remoteCars.get(payload.playerId);
-        if(!car){car=makeCar(0x22bfe8);car.scale.setScalar(.88);scene.add(car);applyRealCarModel(car,"pulse");remoteCars.set(payload.playerId,car)}
+        if(!car){car=makeCar(0x22bfe8);car.scale.setScalar(.88);scene.add(car);applyRealCarModel(car,carAssetUrls[payload.carId]?"pulse":"pulse");remoteCars.set(payload.playerId,car)}
         car.position.x=THREE.MathUtils.clamp(Number(payload.x)||0,-7,7);
         car.position.z=-13;
         car.position.y=0;
@@ -318,7 +318,7 @@
     };
     const rivals=[];
     const rivalColors=[0x22bfe8,0xd8dce5,0xa56be8,0xe6a13a,0x4bd0a0];
-    function spawnRival(){const style=["pulse","apex","venom","phantom","titan"][rivals.length%5];const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)],style);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);applyRealCarModel(c,style);rivals.push(c)}
+    function spawnRival(){const style=["vortex","pulse","apex","venom","phantom","titan"][rivals.length%6];const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)],style);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);applyRealCarModel(c,style);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
     let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
