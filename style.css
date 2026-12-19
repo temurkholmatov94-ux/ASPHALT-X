@@ -329,3 +329,35 @@ body{background:#050507}
  .mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#c9c0c4;font-size:7px;letter-spacing:.7px;font-weight:800}
  .mobile-dock b{font-size:20px;color:#ff405b;line-height:1.2}
 }
+
+/* HERO VEHICLE VISIBILITY FIX — photo-backed responsive feature */
+.hero-art{
+  min-height:430px;
+  position:relative;
+  display:block;
+  overflow:hidden;
+  border-radius:4px;
+  background-image:
+    linear-gradient(90deg,#09090b 0%,rgba(9,9,11,.12) 28%,rgba(9,9,11,0) 72%,rgba(9,9,11,.12) 100%),
+    linear-gradient(0deg,#09090b 0%,transparent 28%,transparent 82%,rgba(9,9,11,.12) 100%),
+    url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=90");
+  background-size:cover;
+  background-position:center 57%;
+  box-shadow:inset 0 0 70px #08080b99,0 20px 55px #e30c3022;
+}
+.hero-art:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,8,10,.38),transparent 36%),linear-gradient(0deg,rgba(8,8,10,.72),transparent 35%);
+}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;gap:12px}
+ .hero-art{min-height:320px;margin-top:8px;background-position:center 58%}
+}
+@media(max-width:560px){
+ .hero{padding:28px 16px 30px;gap:8px}
+ .hero-art{min-height:230px;margin-top:4px;background-position:56% center;border-radius:5px}
+ .hero-art:after{background:linear-gradient(0deg,rgba(8,8,10,.45),transparent 48%),linear-gradient(90deg,rgba(8,8,10,.16),transparent 55%)}
+}
