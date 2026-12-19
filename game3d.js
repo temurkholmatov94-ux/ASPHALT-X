@@ -176,7 +176,34 @@
       root.userData.wheels=wheelParts;
       return root;
     }
-    const player=makeCar(0xe9233e);player.scale.setScalar(.84);player.position.set(0,0,4);scene.add(player);
+    const carProfiles={
+      vortex:{name:"VORTEX GT",color:0xe9233e,topSpeed:280,accel:95,handling:1.0,drift:1.0,width:1,length:1},
+      pulse:{name:"PULSE R",color:0x18a9ed,topSpeed:265,accel:125,handling:.92,drift:.95,width:.96,length:.98},
+      apex:{name:"APEX RS",color:0xe6a13a,topSpeed:310,accel:82,handling:.82,drift:.9,width:1.02,length:1.04},
+      venom:{name:"VENOM X",color:0x24bd78,topSpeed:290,accel:100,handling:1.18,drift:1.04,width:1.04,length:.98},
+      phantom:{name:"PHANTOM S",color:0x9865e8,topSpeed:275,accel:92,handling:1.02,drift:1.35,width:.98,length:1.08},
+      titan:{name:"TITAN GT-R",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
+    };
+    let selectedCar=carProfiles.vortex;
+    let player=makeCar(selectedCar.color);player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);
+    function chooseCar(id){
+      const profile=carProfiles[id];if(!profile)return;
+      selectedCar=profile;
+      const replacement=makeCar(profile.color);
+      replacement.scale.set(.84*profile.width,.84,.84*profile.length);
+      replacement.position.set(player.position.x,0,4);
+      scene.remove(player);player=replacement;scene.add(player);
+      document.querySelectorAll(".car-card[data-car]").forEach(card=>{
+        const chosen=card.dataset.car===id;card.classList.toggle("selected",chosen);card.setAttribute("aria-pressed",String(chosen));
+      });
+      const selector=document.getElementById("car-select");if(selector)selector.value=id;
+    }
+    document.querySelectorAll(".car-card[data-car]").forEach(card=>{
+      const select=()=>chooseCar(card.dataset.car);
+      card.addEventListener("click",select);
+      card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}});
+    });
+    document.getElementById("car-select")?.addEventListener("change",e=>chooseCar(e.target.value));
     const remoteCars=new Map();
     window.ASPHALT_X_3D={
       updateRemote(payload){
@@ -251,14 +278,14 @@
       if(active&&((pauseLayer&&!pauseLayer.classList.contains("hidden"))||(finishLayer&&!finishLayer.classList.contains("hidden"))))active=false;
       if(active){
         const gas=pressed.ArrowUp||pressed.KeyW,brake=pressed.ArrowDown||pressed.KeyS,nitro=pressed.Space||pressed.ShiftLeft;
-        speed=Math.max(0,Math.min(280,speed+(gas?95:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
+        speed=Math.max(0,Math.min(selectedCar.topSpeed,speed+(gas?selectedCar.accel:-24)*dt-(brake?150*dt:0)+(nitro?110*dt:0)));
         steer=(pressed.ArrowLeft||pressed.KeyA?-1:0)+(pressed.ArrowRight||pressed.KeyD?1:0);
         drifting=(pressed.KeyX||pressed.KeyC)&&Math.abs(steer)>0&&speed>55;
         playerImpactVX*=Math.exp(-3.4*dt);
         playerImpactYaw*=Math.exp(-4.2*dt);
         // Drift carries lateral momentum until the driver counter-steers.
         if(drifting){
-          driftVelocity+=steer*(7.5+speed*.035)*dt;
+          driftVelocity+=steer*(7.5+speed*.035)*selectedCar.drift*dt;
           driftVelocity=THREE.MathUtils.clamp(driftVelocity,-10,10);
           driftAngle=THREE.MathUtils.damp(driftAngle,steer*(.38+speed*.0008),3.8,dt);
         }else{
@@ -271,7 +298,7 @@
           if(driftSmokeClock>.075){addDriftSmoke();driftSmokeClock=0}
           if(skidClock>.085){addSkidMarks();skidClock=0}
         }else{driftSmokeClock=0;skidClock=0}
-        const steeringNudge=steer*(drifting?2.2:7.2)*dt;
+        const steeringNudge=steer*(drifting?2.2:7.2)*selectedCar.handling*dt;
         playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
         // Point the nose into the corner while the rear swings outward.
