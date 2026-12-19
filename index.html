@@ -76,6 +76,17 @@
           <article class="car-card car-purple" data-car="phantom" tabindex="0" role="button" aria-pressed="false"><div class="car-number">05</div><div class="car-silhouette">P</div><div class="car-info"><h3>PHANTOM S</h3><span>DRIFT MACHINE</span><p>Loose rear setup for long controlled slides.</p><small>TOP SPEED 275 · HANDLING 91</small></div><div class="card-arrow">↗</div></article>
           <article class="car-card car-white" data-car="titan" tabindex="0" role="button" aria-pressed="false"><div class="car-number">06</div><div class="car-silhouette">T</div><div class="car-info"><h3>TITAN GT-R</h3><span>POWER GRAND TOURER</span><p>Stable, heavy and powerful at speed.</p><small>TOP SPEED 300 · HANDLING 80</small></div><div class="card-arrow">↗</div></article>
         </div>
+        <div class="tuning-bay" id="tuning-bay">
+          <div class="tuning-head"><div><div class="eyebrow">WORKSHOP / CUSTOM BUILD</div><h3>BUILD YOUR <em>OWN SPEC.</em></h3><p>Choose upgrades and paint for your selected machine.</p></div><div class="tuning-selected" id="tuning-selected">VORTEX GT · STOCK</div></div>
+          <div class="tuning-controls">
+            <label>ENGINE / POWER<select id="tune-engine"><option value="0">Stock engine</option><option value="1">Stage 1 · Sport ECU</option><option value="2">Stage 2 · Twin turbo</option><option value="3">Stage 3 · Race engine</option></select></label>
+            <label>TYRES / GRIP<select id="tune-tyres"><option value="0">Road tyres</option><option value="1">Sport tyres</option><option value="2">Semi-slick tyres</option><option value="3">Track slicks</option></select></label>
+            <label>AERODYNAMICS<select id="tune-aero"><option value="0">Factory aero</option><option value="1">Street aero</option><option value="2">Track package</option><option value="3">Extreme downforce</option></select></label>
+            <label>BODY PAINT<select id="tune-paint"><option value="stock">Factory colour</option><option value="red">Racing red</option><option value="blue">Electric blue</option><option value="green">Emerald green</option><option value="purple">Violet</option><option value="gold">Champagne gold</option><option value="white">Pearl white</option><option value="black">Midnight black</option></select></label>
+          </div>
+          <div class="tuning-stats"><div><span>TOP SPEED</span><b id="tune-speed">280</b><small>KM/H</small></div><div><span>ACCELERATION</span><b id="tune-accel">95</b><small>POWER</small></div><div><span>HANDLING</span><b id="tune-handling">88</b><small>GRIP</small></div><div><span>BUILD</span><b id="tune-level">STOCK</b><small>UPGRADE</small></div></div>
+          <button type="button" class="tune-reset" id="tune-reset">RESET BUILD</button>
+        </div>
       </section>
 
       <section class="section-block tracks-section" id="tracks">
