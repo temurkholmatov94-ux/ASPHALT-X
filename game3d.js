@@ -65,6 +65,14 @@
         const arm=new THREE.Mesh(new THREE.BoxGeometry(1.15,.09,.1),lampMetal);arm.position.set(side*12.45,6.05,-14);block.add(arm);
         const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),lampGlow);bulb.position.set(side*12,5.95,-14);block.add(bulb);
       }
+      // Parked street cars make the boulevard feel inhabited.
+      const parkedStyle=["apex","pulse","venom","titan","phantom"][index%5];
+      const parkedColor=[0xe7e9ed,0x182a43,0xb62d3d,0x777d86,0xd7b16a][index%5];
+      const parked=makeCar(parkedColor,parkedStyle);
+      parked.scale.setScalar(.7);
+      parked.position.set((index%2?1:-1)*10.35,.015,index%3===0?-8:8);
+      parked.rotation.y=index%2?Math.PI:0;
+      block.add(parked);
       scenery.add(block);
     }
     for(let i=0;i<16;i++)makeCityBlock(i,8-i*36);
