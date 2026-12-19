@@ -343,7 +343,7 @@
     function spawnRival(){const style=["vortex","pulse","apex","venom","phantom","titan"][rivals.length%6];const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)],style);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);applyRealCarModel(c,style);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
-    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drivingHeading=0,turning=false,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
+    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drivingHeading=0,turnCooldown=0,turning=false,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
     const driftSmoke=[];
@@ -433,7 +433,7 @@
       nitroNoiseFilter.frequency.setTargetAtTime(180+rpm*100,t,.1);
       nitroNoiseGain.gain.setTargetAtTime(active&&nitro?.022:.0001,t,.1);
     }
-    function begin(){active=true;startAudio();speed=0;playerX=0;drivingHeading=0;turning=false;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
+    function begin(){active=true;startAudio();speed=0;playerX=0;drivingHeading=0;turnCooldown=0;turning=false;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
@@ -477,21 +477,23 @@
         }else{driftSmokeClock=0;skidClock=0}
         // Steering now changes the car's heading as well as its lane.
         // At a junction, holding left/right commits to a broad 90-degree city turn.
-        const junctionNear=intersectionGroup.children.some(o=>o.userData.junction&&Math.abs(o.position.z-player.position.z)<8);
-        turning=junctionNear&&Math.abs(steer)>0&&speed>18;
-        if(turning)drivingHeading=THREE.MathUtils.clamp(drivingHeading+steer*dt*1.35,-Math.PI/2,Math.PI/2);
-        else drivingHeading=THREE.MathUtils.damp(drivingHeading,0,Math.abs(steer)>.1?1.1:2.2,dt);
+        turnCooldown=Math.max(0,turnCooldown-dt);
+        const junctionNear=intersectionGroup.children.some(o=>o.userData.junction&&Math.abs(o.position.z-player.position.z)<9&&Math.abs(o.position.x)<18);
+        turning=junctionNear&&Math.abs(steer)>0&&speed>18&&turnCooldown<=0;
+        // Commit to a 90-degree street turn once per junction; keep the new heading after the turn.
+        if(turning){drivingHeading=steer>0?Math.PI/2:-Math.PI/2;turnCooldown=2.4;}
+        drivingHeading=THREE.MathUtils.damp(drivingHeading,Math.round(drivingHeading/(Math.PI/2))*(Math.PI/2),5.5,dt);
         const steeringNudge=steer*(drifting?2.2:7.2)*tunedStats().handling*dt;
         playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
         // Point the nose into the corner while the rear swings outward.
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.3:.075),drifting?4.5:7,dt);
-        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,drivingHeading-driftAngle-steer*(drifting?.08:.035)+playerImpactYaw,drifting?4.2:6,dt);
+        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-drivingHeading-driftAngle-steer*(drifting?.08:.035)+playerImpactYaw,drifting?4.2:6,dt);
         const wheelSpin=speed*dt*.075;
         player.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin);
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
-        const worldStep=speed*dt*.72,worldX=Math.sin(drivingHeading)*worldStep,worldZ=Math.cos(drivingHeading)*worldStep;
+        const worldStep=speed*dt*.72,worldX=-Math.sin(drivingHeading)*worldStep,worldZ=Math.cos(drivingHeading)*worldStep;
         dashGroup.children.forEach(d=>{d.position.x+=worldX;d.position.z+=worldZ;if(d.position.z>12)d.position.z-=480;if(d.position.x>240)d.position.x=-240;if(d.position.x< -240)d.position.x=240});
         scenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=576;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
         intersectionGroup.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=540;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
@@ -574,7 +576,7 @@
         camera.position.y=THREE.MathUtils.damp(camera.position.y,5.15+(drifting?.28:0),3.4,dt);
         camera.lookAt(player.position.x*.16+Math.sin(drivingHeading)*cameraAhead,1.0,4-Math.cos(drivingHeading)*cameraAhead);
         redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
-        camera.position.z=THREE.MathUtils.damp(camera.position.z,nitro?15.2:14.2,3,dt);
+        camera.position.z=THREE.MathUtils.damp(camera.position.z,4+Math.cos(drivingHeading)*(nitro?11.2:10.2),3,dt);
         audioUpdate();
         window.asphaltXMultiplayer?.sendState({x:playerX,speed,steer,drifting});
       }else{
