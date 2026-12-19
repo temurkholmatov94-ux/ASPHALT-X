@@ -378,26 +378,8 @@
       engineGain2.gain.setTargetAtTime(active?(throttle?.034:.014):.0001,t,.085);
       exhaustNoiseFilter.frequency.setTargetAtTime(330+rpm*1050+(throttle?420:0),t,.06);
       exhaustNoiseGain.gain.setTargetAtTime(active?(throttle?.018:.008):.0001,t,.08);
-      turboOsc.frequency.setTargetAtTime(650+rpm*1850+(nitro?720:0)+(throttle?260:0),t,.04);
-      turboFilter.frequency.setTargetAtTime(1050+rpm*2500+(nitro?950:0),t,.05);
-      turboGain.gain.setTargetAtTime(active?(.001+rpm*(throttle?.058:.02)+(nitro?.04:0)):.0001,t,.065);
       squealGain.gain.setTargetAtTime(drifting&&speed>65?.025:.0001,t,.08);
       squealOsc.frequency.setTargetAtTime(700+Math.abs(steer)*220,t,.1);
-      // Brief ignition cut and turbo flutter on each upshift.
-      if(active&&gear>lastAudioGear){
-        engineGain.gain.cancelScheduledValues(t);engineGain.gain.setValueAtTime(.035,t);engineGain.gain.linearRampToValueAtTime(throttle?.13:.082,t+.11);
-        turboGain.gain.cancelScheduledValues(t);turboGain.gain.setValueAtTime(.0001,t);turboGain.gain.linearRampToValueAtTime(.035,t+.055);turboGain.gain.linearRampToValueAtTime(.012,t+.2);
-        blowoffOsc.frequency.cancelScheduledValues(t);blowoffGain.gain.cancelScheduledValues(t);
-        blowoffOsc.frequency.setValueAtTime(1350,t);blowoffOsc.frequency.exponentialRampToValueAtTime(520,t+.16);
-        blowoffGain.gain.setValueAtTime(.0001,t);blowoffGain.gain.exponentialRampToValueAtTime(.024,t+.012);blowoffGain.gain.exponentialRampToValueAtTime(.0001,t+.19);
-      }
-      lastAudioGear=gear;
-      if((previousNitro&&!nitro)||(previousThrottle&&!throttle&&speed>35)){
-        blowoffOsc.frequency.cancelScheduledValues(t);blowoffGain.gain.cancelScheduledValues(t);
-        blowoffOsc.frequency.setValueAtTime(1550,t);blowoffOsc.frequency.exponentialRampToValueAtTime(390,t+.22);
-        blowoffGain.gain.setValueAtTime(.0001,t);blowoffGain.gain.exponentialRampToValueAtTime(.045,t+.018);blowoffGain.gain.exponentialRampToValueAtTime(.0001,t+.29);
-      }
-      previousNitro=nitro;previousThrottle=throttle;
     }
     function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
