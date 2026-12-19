@@ -25,64 +25,65 @@
     const redLight=new THREE.PointLight(0xff183c,22,34);redLight.position.set(0,2,4);scene.add(redLight);
     const mat=(color,metalness=0,roughness=.6)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
     const roadMat=mat(0x30343d,.22,.72),lineMat=mat(0xf0f3fa,.12,.48),redMat=mat(0xff1742,.55,.24),blackMat=mat(0x080a10,.42,.32),glassMat=new THREE.MeshPhysicalMaterial({color:0x10283c,metalness:.55,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x101a19));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.position.z=-180;scene.add(ground);
-    const road=new THREE.Mesh(new THREE.PlaneGeometry(22,520),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,0,-210);scene.add(road);
-    const edgeGeo=new THREE.BoxGeometry(.28,.08,520);
-    [-11.15,11.15].forEach(x=>{const e=new THREE.Mesh(edgeGeo,redMat);e.position.set(x,.05,-210);scene.add(e)});
+    // New desert canyon circuit: warm sand, layered rock walls and race curbs.
+    scene.background=new THREE.Color(0x8a9eae);
+    scene.fog=new THREE.FogExp2(0x9aabb5,.0018);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0xb18a5a,0,.98));
+    ground.rotation.x=-Math.PI/2;ground.position.set(0,-.18,-190);scene.add(ground);
+    const roadMat=mat(0x292d34,.18,.82),lineMat=mat(0xf5f1e8,.08,.52);
+    const curbRed=mat(0xe74336,.12,.65),curbWhite=mat(0xf1eee5,.08,.65);
+    const edgeMat=mat(0x4b4d50,.25,.72),rockMats=[mat(0x806044,0,.98),mat(0x98704d,0,.98),mat(0x6e543f,0,.98)];
+    const road=new THREE.Mesh(new THREE.PlaneGeometry(22,520),roadMat);
+    road.rotation.x=-Math.PI/2;road.position.set(0,0,-210);scene.add(road);
     const dashGroup=new THREE.Group();scene.add(dashGroup);
-    for(let z=10;z>-480;z-=13){for(let x of [-3.65,3.65]){const d=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,6),lineMat);d.position.set(x,.04,z);dashGroup.add(d)}}
-    const railMat=mat(0x626a76,.7,.4);
-    [-10,10].forEach(x=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.18,.55,520),railMat);rail.position.set(x,.25,-210);scene.add(rail)});
-    const scenery=new THREE.Group();scene.add(scenery);
-    // Reusable tree assets: layered pines and fuller broadleaf canopies.
-    const barkMat=mat(0x49372d,.05,.92),barkLight=mat(0x624735,.02,.9);
-    const pineMats=[mat(0x183b35,.02,.94),mat(0x21483c,.02,.92),mat(0x2c5546,.02,.9)];
-    const leafMats=[mat(0x244b37,.02,.94),mat(0x315b3e,.02,.92),mat(0x3c6847,.02,.9)];
-    const trunkGeo=new THREE.CylinderGeometry(.12,.23,2.8,7);
-    const pineGeos=[new THREE.ConeGeometry(1.15,2.9,9),new THREE.ConeGeometry(.92,2.5,9),new THREE.ConeGeometry(.68,2.05,9)];
-    const crownGeo=new THREE.SphereGeometry(1,10,8);
-    const branchGeo=new THREE.CylinderGeometry(.055,.1,1.05,6);
-    const shadowMat=mat(0x101713,0,.98);
-    for(let i=0;i<58;i++){
-      const z=8-i*8.5;
-      for(const side of [-1,1]){
-        const x=side*(13+(i%4)*2.4),tree=new THREE.Group();
-        tree.position.set(x,0,z);
-        const broadleaf=(i+(side===1?1:0))%4===0;
-        const trunk=new THREE.Mesh(trunkGeo,broadleaf?barkLight:barkMat);
-        trunk.position.y=1.35;tree.add(trunk);
-        if(broadleaf){
-          const crown=new THREE.Group();crown.position.y=3.25;tree.add(crown);
-          [[0,0,0,1.12],[.58,.12,.12,.78],[-.55,.08,-.08,.82],[.12,.42,-.48,.72],[-.18,.38,.48,.76]].forEach(([cx,cy,cz,s],j)=>{
-            const blob=new THREE.Mesh(crownGeo,leafMats[(i+j)%leafMats.length]);
-            blob.position.set(cx,cy,cz);blob.scale.set(s,s*.9,s);crown.add(blob);
-          });
-          for(const branchSide of [-1,1]){
-            const branch=new THREE.Mesh(branchGeo,barkMat);
-            branch.position.set(branchSide*.34,2.45,0);branch.rotation.z=branchSide*.58;tree.add(branch);
-          }
-        }else{
-          for(let tier=0;tier<3;tier++){
-            const pine=new THREE.Mesh(pineGeos[tier],pineMats[(i+tier)%pineMats.length]);
-            pine.position.y=2.45+tier*.88;tree.add(pine);
-          }
-        }
-        const shadow=new THREE.Mesh(new THREE.CircleGeometry(broadleaf?1.15:.88,10),shadowMat);
-        shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;shadow.scale.set(1,.72,1);tree.add(shadow);
-        tree.rotation.y=(i%7)*.31;tree.scale.setScalar(.82+(i%5)*.1);
-        scenery.add(tree);
+    for(let z=10;z>-480;z-=13){
+      for(const x of [-3.65,3.65]){
+        const d=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,6),lineMat);
+        d.position.set(x,.04,z);dashGroup.add(d);
       }
-      if(i%3===0){
-        for(const side of [-1,1]){
-          const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,5,8),railMat);
-          pole.position.set(side*11,2.5,z);scenery.add(pole);
-          const arm=new THREE.Mesh(new THREE.BoxGeometry(.72,.075,.09),railMat);
-          arm.position.set(side*10.72,4.93,z);scenery.add(arm);
-          const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.28),mat(0xffd8ad,.15,.22));
-          lamp.position.set(side*10.45,4.87,z);scenery.add(lamp);
-          const lampGlow=new THREE.PointLight(0xffc98d,1.4,13);
-          lampGlow.position.set(side*10.45,4.7,z);scenery.add(lampGlow);
+    }
+    const railMat=mat(0x777b80,.72,.38);
+    [-10.95,10.95].forEach(x=>{
+      const barrier=new THREE.Mesh(new THREE.BoxGeometry(.22,.82,520),edgeMat);
+      barrier.position.set(x,.38,-210);scene.add(barrier);
+      for(let z=8;z>-500;z-=7){
+        const block=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,3.5),Math.floor((z+500)/7)%2?curbRed:curbWhite);
+        block.position.set(x*.91,.09,z);scene.add(block);
+      }
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,520),railMat);
+      rail.position.set(x,.9,-210);scene.add(rail);
+    });
+    const scenery=new THREE.Group();scene.add(scenery);
+    // Tall canyon walls with irregular rock spires and scattered boulders.
+    const rockGeo=new THREE.DodecahedronGeometry(1,1);
+    for(let i=0;i<64;i++){
+      const z=12-i*8;
+      for(const side of [-1,1]){
+        const x=side*(17+(i%5)*2.7);
+        const cliff=new THREE.Group();cliff.position.set(x,0,z);
+        const height=7+(i%6)*1.8,width=3.5+(i%4)*.8;
+        const base=new THREE.Mesh(new THREE.ConeGeometry(width,height,7),rockMats[i%3]);
+        base.position.y=height*.48;base.scale.z=1.15+(i%3)*.2;cliff.add(base);
+        const cap=new THREE.Mesh(rockGeo,rockMats[(i+1)%3]);
+        cap.position.set(side*.6,height*.83,.25);cap.scale.set(width*.48,height*.24,width*.5);cliff.add(cap);
+        for(let k=0;k<3;k++){
+          const boulder=new THREE.Mesh(rockGeo,rockMats[(i+k)%3]);
+          boulder.position.set(side*(1.7+k*.55),.55+k*.12,(k-1)*1.25);
+          boulder.scale.set(.8+k*.18,.55+k*.12,.95);cliff.add(boulder);
         }
+        cliff.rotation.z=side*(i%2?.06:-.04);
+        scenery.add(cliff);
+      }
+      // Occasional overhead race gantries add a purpose-built circuit feel.
+      if(i%8===0){
+        const gantry=new THREE.Group();gantry.position.set(0,0,z);
+        const beam=new THREE.Mesh(new THREE.BoxGeometry(22,.34,.42),railMat);
+        beam.position.y=7.2;gantry.add(beam);
+        for(let x=-8;x<=8;x+=4){
+          const panel=new THREE.Mesh(new THREE.BoxGeometry(1.2,.72,.18),mat(x===0?0xe52b42:0x17202c,.35,.4));
+          panel.position.set(x,6.65,0);gantry.add(panel);
+        }
+        scenery.add(gantry);
       }
     }
     function makeCar(color=0xe9233e){
