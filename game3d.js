@@ -107,8 +107,9 @@
     moon.position.set(35,34,-235);scene.add(moon);
     const horizonGlow=new THREE.Mesh(new THREE.PlaneGeometry(110,18),new THREE.MeshBasicMaterial({color:0x174a70,transparent:true,opacity:.42}));
     horizonGlow.position.set(28,7,-245);scene.add(horizonGlow);
-    function makeCar(color=0xe9233e){
+    function makeCar(color=0xe9233e,style='vortex'){
       const root=new THREE.Group();
+      const design={vortex:{width:1,length:1,roof:1,wing:1.0,wheel:.43,spokes:10},pulse:{width:.94,length:.98,roof:.92,wing:.65,wheel:.4,spokes:8},apex:{width:1.08,length:1.08,roof:.82,wing:1.5,wheel:.46,spokes:12},venom:{width:1.12,length:1.0,roof:.88,wing:1.35,wheel:.45,spokes:10},phantom:{width:1.02,length:1.06,roof:.94,wing:1.15,wheel:.44,spokes:6},titan:{width:1.16,length:1.12,roof:1.08,wing:.9,wheel:.48,spokes:10}}[style]||{width:1,length:1,roof:1,wing:1,wheel:.43,spokes:10};
       const paint=new THREE.MeshPhysicalMaterial({color,metalness:.72,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
       const carbon=mat(0x080a0e,.72,.24),rubber=mat(0x08090c,.05,.92),alloy=mat(0xc5d0dc,.95,.18);
       const glass=new THREE.MeshPhysicalMaterial({color:0x071725,metalness:.48,roughness:.1,clearcoat:1,clearcoatRoughness:.04});
@@ -124,7 +125,7 @@
       ];
       const ring=[[-.72,-.55],[-1,-.12],[-.92,.62],[-.62,1],[0,1.06],[.62,1],[.92,.62],[1,-.12],[.72,-.55]];
       const verts=[],indices=[];
-      for(const s of stations)for(const [x,y] of ring)verts.push(x*s.w,s.y+y*s.h,s.z);
+      for(const s of stations)for(const [x,y] of ring)verts.push(x*s.w*design.width,(s.y+y*s.h)*(y>0?design.roof:1),s.z*design.length);
       for(let j=0;j<stations.length-1;j++)for(let k=0;k<ring.length;k++){
         const p=j*ring.length+k,q=j*ring.length+(k+1)%ring.length;
         indices.push(p,q,p+ring.length,q,q+ring.length,p+ring.length);
@@ -138,8 +139,8 @@
       for(let x of [-.58,-.2,.2,.58]){const fin=new THREE.Mesh(new THREE.BoxGeometry(.055,.12,.42),alloy);fin.position.set(x,.39,1.95);root.add(fin)}
       // Low teardrop cockpit with a wraparound dark glass canopy.
       const canopy=new THREE.Mesh(new THREE.SphereGeometry(1,24,16,0,Math.PI*2,0,Math.PI/2),glass);
-      canopy.scale.set(.78,.59,1.03);canopy.position.set(0,1.03,.02);root.add(canopy);
-      const roof=new THREE.Mesh(new THREE.BoxGeometry(1.12,.055,.72),paint);roof.position.set(0,1.58,.08);roof.rotation.x=-.04;root.add(roof);
+      canopy.scale.set(.78*design.width,.59*design.roof,1.03*design.length);canopy.position.set(0,1.03*design.roof,.02);root.add(canopy);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(1.12*design.width,.055,.72*design.length),paint);roof.position.set(0,1.58*design.roof,.08);roof.rotation.x=-.04;root.add(roof);
       const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.3,.035,.48),glass);windshield.position.set(0,1.32,-.66);windshield.rotation.x=-.38;root.add(windshield);
       const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.24,.035,.42),glass);rearGlass.position.set(0,1.3,.72);rearGlass.rotation.x=.36;root.add(rearGlass);
       // Side skirts, sculpted intakes, mirrors and cooling vents.
@@ -152,15 +153,15 @@
         for(let j=0;j<3;j++){const slat=new THREE.Mesh(new THREE.BoxGeometry(.035,.018,.28),alloy);slat.position.set(side*1.012,.83+j*.045,-1.38);root.add(slat)}
       }
       // Wide performance tyres, multi-spoke forged rims and brake hubs.
-      const wheelGeo=new THREE.CylinderGeometry(.43,.43,.31,32),rimGeo=new THREE.CylinderGeometry(.31,.31,.325,24);
+      const wheelGeo=new THREE.CylinderGeometry(design.wheel,design.wheel,.31,32),rimGeo=new THREE.CylinderGeometry(design.wheel*.72,design.wheel*.72,.325,24);
       const wheelParts=[];
       for(const x of [-1.02,1.02])for(const z of [-1.28,1.28]){
         const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.49,z);root.add(wheel);
         const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.set(x*1.015,.49,z);root.add(rim);
         const hub=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.34,20),carbon);hub.rotation.z=Math.PI/2;hub.position.set(x*1.02,.49,z);root.add(hub);
-        for(let spoke=0;spoke<10;spoke++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.025,.29,.045),alloy);bar.position.set(x*1.035,.49,z);bar.rotation.x=spoke*Math.PI/5;bar.rotation.z=Math.PI/2;root.add(bar);wheelParts.push(bar)}
+        for(let spoke=0;spoke<design.spokes;spoke++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.025,.29,.045),alloy);bar.position.set(x*1.035,.49,z);bar.rotation.x=spoke*Math.PI*2/design.spokes;bar.rotation.z=Math.PI/2;root.add(bar);wheelParts.push(bar)}
         wheelParts.push(wheel,rim,hub);
-        const arch=new THREE.Mesh(new THREE.TorusGeometry(.47,.045,7,28,Math.PI),carbon);arch.rotation.z=Math.PI;arch.position.set(x*.98,.49,z);root.add(arch);
+        const arch=new THREE.Mesh(new THREE.TorusGeometry(design.wheel+.04,.045,7,28,Math.PI),carbon);arch.rotation.z=Math.PI;arch.position.set(x*.98,.49,z);root.add(arch);
       }
       // Razor-thin LED headlights, rear light bar and quad exhausts.
       for(const x of [-.68,.68]){
@@ -169,10 +170,33 @@
         const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.12,16),alloy);exhaust.rotation.x=Math.PI/2;exhaust.position.set(x*.72,.48,2.04);root.add(exhaust);
       }
       // Fixed active aero wing and subtle underbody glow.
-      const wing=new THREE.Mesh(new THREE.BoxGeometry(2.12,.075,.32),carbon);wing.position.set(0,1.23,1.76);root.add(wing);
+      const wing=new THREE.Mesh(new THREE.BoxGeometry(2.12*design.wing,.075,.32),carbon);wing.position.set(0,1.23,1.76);root.add(wing);
       for(const x of [-.72,.72]){const support=new THREE.Mesh(new THREE.BoxGeometry(.055,.34,.07),alloy);support.position.set(x,1.06,1.7);root.add(support)}
       const underglow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,3.35),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,side:THREE.DoubleSide}));underglow.rotation.x=-Math.PI/2;underglow.position.y=.17;root.add(underglow);
       const glow=new THREE.PointLight(color,1.8,6);glow.position.set(0,.32,1.2);root.add(glow);
+      // Model-specific aero packages and body accents.
+      if(style==="apex"||style==="venom"){
+        for(const side of [-1,1]){
+          const canard=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.22),carbon);canard.position.set(side*1.02,.52,-1.82);canard.rotation.y=side*.22;root.add(canard);
+          const ventTop=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.48),dark);ventTop.position.set(side*.48,.91,-1.12);root.add(ventTop);
+        }
+        const wingEndL=new THREE.Mesh(new THREE.BoxGeometry(.08,.22,.36),paint);wingEndL.position.set(-1.08*design.wing,1.23,1.76);root.add(wingEndL);
+        const wingEndR=wingEndL.clone();wingEndR.position.x=1.08*design.wing;root.add(wingEndR);
+      }
+      if(style==="pulse"){
+        const frontLip=new THREE.Mesh(new THREE.BoxGeometry(2.25,.08,.25),paint);frontLip.position.set(0,.46,-2.08);root.add(frontLip);
+        const rearStrip=new THREE.Mesh(new THREE.BoxGeometry(1.65,.045,.07),head);rearStrip.position.set(0,.78,2);root.add(rearStrip);
+      }
+      if(style==="phantom"){
+        for(const side of [-1,1]){
+          const flare=new THREE.Mesh(new THREE.BoxGeometry(.12,.24,1.15),carbon);flare.position.set(side*1.08,.58,.9);root.add(flare);
+        }
+        const driftWing=new THREE.Mesh(new THREE.BoxGeometry(2.32,.09,.38),paint);driftWing.position.set(0,1.45,1.72);root.add(driftWing);
+      }
+      if(style==="titan"){
+        const hood=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.88),carbon);hood.position.set(0,.91,-1.15);root.add(hood);
+        const roofScoop=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.58),carbon);roofScoop.position.set(0,1.68,.1);root.add(roofScoop);
+      }
       root.userData.wheels=wheelParts;
       return root;
     }
@@ -185,11 +209,11 @@
       titan:{name:"TITAN GT-R",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
     };
     let selectedCar=carProfiles.vortex;
-    let player=makeCar(selectedCar.color);player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);
+    let player=makeCar(selectedCar.color,'vortex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);
     function chooseCar(id){
       const profile=carProfiles[id];if(!profile)return;
       selectedCar=profile;
-      const replacement=makeCar(profile.color);
+      const replacement=makeCar(profile.color,id);
       replacement.scale.set(.84*profile.width,.84,.84*profile.length);
       replacement.position.set(player.position.x,0,4);
       scene.remove(player);player=replacement;scene.add(player);
