@@ -26,88 +26,62 @@
     const redLight=new THREE.PointLight(0xff183c,22,34);redLight.position.set(0,2,4);scene.add(redLight);
     const mat=(color,metalness=0,roughness=.6)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
     const roadMat=mat(0x30343d,.22,.72),lineMat=mat(0xf0f3fa,.12,.48),redMat=mat(0xff1742,.55,.24),blackMat=mat(0x080a10,.42,.32),glassMat=new THREE.MeshPhysicalMaterial({color:0x10283c,metalness:.55,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
-    // Midnight coastal expressway: ocean on one side, illuminated skyline on the other.
-    scene.background=new THREE.Color(0x071326);
-    scene.fog=new THREE.FogExp2(0x10253c,.00165);
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0x101b29,0,.96));
-    ground.rotation.x=-Math.PI/2;ground.position.set(0,-.2,-190);scene.add(ground);
-    const ocean=new THREE.Mesh(new THREE.PlaneGeometry(260,560),mat(0x092b49,.42,.28));
-    ocean.rotation.x=-Math.PI/2;ocean.position.set(82,-.12,-210);scene.add(ocean);
-    roadMat.color.setHex(0x20252e);roadMat.metalness=.22;roadMat.roughness=.68;
-    lineMat.color.setHex(0xe6f0fa);lineMat.metalness=.12;lineMat.roughness=.5;
-    const curbRed=mat(0xe82d4c,.18,.48),curbWhite=mat(0xdce5ed,.08,.62);
-    const road=new THREE.Mesh(new THREE.PlaneGeometry(22,520),roadMat);
-    road.rotation.x=-Math.PI/2;road.position.set(0,0,-210);scene.add(road);
+    // ASPHALT-X OPEN CITY: a continuous downtown boulevard with sidewalks, blocks and intersections.
+    scene.background=new THREE.Color(0x111d30);scene.fog=new THREE.FogExp2(0x17263a,.00135);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),mat(0x18202a,0,.98));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.24,-210);scene.add(ground);
+    roadMat.color.setHex(0x252a32);roadMat.metalness=.08;roadMat.roughness=.86;lineMat.color.setHex(0xf4f1e9);
+    const curbRed=mat(0x777d86,.05,.82),curbWhite=mat(0xc4c8ca,.02,.86);
+    const road=new THREE.Mesh(new THREE.PlaneGeometry(25,560),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,0,-220);scene.add(road);
     const dashGroup=new THREE.Group();scene.add(dashGroup);
-    for(let z=10;z>-480;z-=13){
-      for(const x of [-3.65,3.65]){
-        const d=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,6),lineMat);
-        d.position.set(x,.04,z);dashGroup.add(d);
-      }
-    }
-    const railMat=mat(0x7c8c9e,.72,.32),barrierMat=mat(0x303d4b,.48,.52);
-    [-10.95,10.95].forEach(x=>{
-      const barrier=new THREE.Mesh(new THREE.BoxGeometry(.22,.7,520),barrierMat);
-      barrier.position.set(x,.32,-210);scene.add(barrier);
-      for(let z=8;z>-500;z-=7){
-        const block=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,3.5),Math.floor((z+500)/7)%2?curbRed:curbWhite);
-        block.position.set(x*.91,.09,z);scene.add(block);
-      }
-      const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,520),railMat);
-      rail.position.set(x,.78,-210);scene.add(rail);
-    });
+    for(let z=10;z>-520;z-=13)for(const x of [-7.35,-2.45,2.45,7.35]){const d=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,5.4),lineMat);d.position.set(x,.025,z);dashGroup.add(d)}
     const scenery=new THREE.Group();scene.add(scenery);
-    const buildingMats=[mat(0x18283c,.32,.62),mat(0x25344a,.38,.55),mat(0x172235,.28,.68)];
-    const windowMats=[new THREE.MeshBasicMaterial({color:0x77caff}),new THREE.MeshBasicMaterial({color:0xffc879}),new THREE.MeshBasicMaterial({color:0x4c86d8})];
-    const palmTrunk=mat(0x76533b,.05,.9),palmLeaves=[mat(0x176b58,0,.9),mat(0x23866a,0,.86)];
-    const palmLeafGeo=new THREE.ConeGeometry(.18,3.2,5);
-    const lampMat=new THREE.MeshBasicMaterial({color:0xffe2b0});
-    // Modern waterfront skyline on the left.
-    for(let i=0;i<42;i++){
-      const z=8-i*12;
-      const width=3.2+(i%4)*1.15,height=9+(i%7)*3.1,depth=4+(i%3)*1.4;
-      const building=new THREE.Group();building.position.set(-18-(i%3)*3,0,z);
-      const tower=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),buildingMats[i%3]);
-      tower.position.y=height/2;building.add(tower);
-      for(let floor=1;floor<Math.floor(height/1.6);floor++){
-        for(let face=0;face<2;face++){
-          const win=new THREE.Mesh(new THREE.BoxGeometry(width*.72,.11,.035),windowMats[(i+floor+face)%3]);
-          win.position.set(0,floor*1.6,face===0?depth/2+.025:-depth/2-.025);building.add(win);
+    const buildingMats=[mat(0x465365,.18,.78),mat(0x626a72,.12,.84),mat(0x343f50,.28,.7),mat(0x776b60,.08,.9),mat(0x3d5662,.32,.62)];
+    const windowMats=[new THREE.MeshBasicMaterial({color:0xffd58a}),new THREE.MeshBasicMaterial({color:0x9bd6ee}),new THREE.MeshBasicMaterial({color:0x526d86}),new THREE.MeshBasicMaterial({color:0xffe7bd})];
+    const shopMats=[mat(0x172a3a,.2,.52),mat(0x263c4a,.16,.6),mat(0x3b3031,.12,.68)];
+    const concrete=mat(0x777b80,.02,.92),treeBark=mat(0x594536,0,.95),leafMats=[mat(0x285d48,0,.95),mat(0x347354,0,.9)];
+    const lampMetal=mat(0x252d38,.72,.38),lampGlow=new THREE.MeshBasicMaterial({color:0xffe2a8});
+    function makeCityBlock(index,z){
+      const block=new THREE.Group();block.position.z=z;
+      for(const side of [-1,1]){
+        const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(7,.28,36),concrete);sidewalk.position.set(side*15.8,.02,0);block.add(sidewalk);
+        const curb=new THREE.Mesh(new THREE.BoxGeometry(.28,.34,36),curbWhite);curb.position.set(side*12.55,.04,0);block.add(curb);
+        const width=9+(index%3)*2.5,height=13+(index%5)*4.2,depth=25+(index%2)*7,x=side*(22+width*.5);
+        const building=new THREE.Group();building.position.set(x,0,(index%2?2:-2));
+        const shell=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),buildingMats[index%buildingMats.length]);shell.position.y=height/2;building.add(shell);
+        const floors=Math.floor(height/2.15),cols=Math.max(2,Math.floor(width/2.1));
+        for(let f=1;f<floors;f++)for(let c=0;c<cols;c++){
+          const wx=-width/2+(c+.5)*width/cols;
+          const win=new THREE.Mesh(new THREE.BoxGeometry(width/cols*.58,1.05,.055),windowMats[(index+f+c)%windowMats.length]);win.position.set(wx,1.05+f*2.15,side===1?-depth/2-.04:depth/2+.04);building.add(win);
+          const sill=new THREE.Mesh(new THREE.BoxGeometry(width/cols*.7,.09,.12),lampMetal);sill.position.set(wx,.48+f*2.15,side===1?-depth/2-.08:depth/2+.08);building.add(sill);
         }
+        const shop=new THREE.Mesh(new THREE.BoxGeometry(width*.82,2.5,.16),shopMats[index%shopMats.length]);shop.position.set(0,2,side===1?-depth/2-.13:depth/2+.13);building.add(shop);
+        const awning=new THREE.Mesh(new THREE.BoxGeometry(width*.88,.22,.85),curbRed);awning.position.set(0,3.35,side===1?-depth/2-.45:depth/2+.45);building.add(awning);
+        const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.22,.55,.65),lampMetal);roof.position.set(width*.22,height+.28,0);building.add(roof);block.add(building);
+        for(let t=0;t<2;t++){
+          const tz=-11+t*22,trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,3.3,7),treeBark);trunk.position.set(side*13.9,1.75,tz);block.add(trunk);
+          const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,9,7),leafMats[(index+t)%2]);crown.position.set(side*13.9,3.75,tz);crown.scale.set(1,1.15,1);block.add(crown);
+        }
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,6.2,7),lampMetal);pole.position.set(side*12.9,3.1,-14);block.add(pole);
+        const arm=new THREE.Mesh(new THREE.BoxGeometry(1.15,.09,.1),lampMetal);arm.position.set(side*12.45,6.05,-14);block.add(arm);
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),lampGlow);bulb.position.set(side*12,5.95,-14);block.add(bulb);
       }
-      const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.18,1.8,.18),railMat);
-      roof.position.set(width*.22,height+.9,0);building.add(roof);
-      scenery.add(building);
+      scenery.add(block);
     }
-    // Palm-lined ocean promenade to the right, with warm pools of light.
-    const trunkGeo=new THREE.CylinderGeometry(.13,.23,4.6,7);
-    for(let i=0;i<34;i++){
-      const z=10-i*15;
-      const palm=new THREE.Group();palm.position.set(14+(i%3)*1.7,0,z);
-      const trunk=new THREE.Mesh(trunkGeo,palmTrunk);trunk.position.y=2.3;trunk.rotation.z=.08; palm.add(trunk);
-      const crown=new THREE.Group();crown.position.set(0,4.5,0);palm.add(crown);
-      for(let k=0;k<7;k++){
-        const leaf=new THREE.Mesh(palmLeafGeo,palmLeaves[(i+k)%2]);
-        leaf.rotation.z=Math.PI/2+k*Math.PI*2/7;leaf.rotation.x=.25*Math.sin(k);
-        leaf.position.y=-.25;leaf.scale.set(1,1,.8);crown.add(leaf);
+    for(let i=0;i<16;i++)makeCityBlock(i,8-i*36);
+    const intersectionGroup=new THREE.Group();scene.add(intersectionGroup);
+    for(let z=-12;z>-500;z-=108){
+      const cross=new THREE.Group();cross.position.z=z;
+      for(let row=0;row<7;row++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(22,.035,.72),lineMat);stripe.position.set(0,.035,row*1.12-3.4);cross.add(stripe)}
+      for(const side of [-1,1]){
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,5.5,8),lampMetal);pole.position.set(side*11.3,2.75,-7);cross.add(pole);
+        const signal=new THREE.Mesh(new THREE.BoxGeometry(.48,1.25,.42),blackMat);signal.position.set(side*11.3,5.55,-7);cross.add(signal);
+        for(let k=0;k<3;k++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:[0xff334e,0xffc94d,0x39d98a][k]}));bulb.position.set(side*11.3,5.95-k*.38,-6.76);cross.add(bulb)}
       }
-      scenery.add(palm);
-      if(i%2===0){
-        const lampGroup=new THREE.Group();lampGroup.position.set(11.8,0,z-4);
-        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,5.4,7),railMat);
-        pole.position.y=2.7;lampGroup.add(pole);
-        const arm=new THREE.Mesh(new THREE.BoxGeometry(.9,.07,.08),railMat);
-        arm.position.set(-.38,5.25,0);lampGroup.add(arm);
-        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lampMat);
-        bulb.position.set(-.78,5.18,0);lampGroup.add(bulb);
-        scenery.add(lampGroup);
-      }
+      intersectionGroup.add(cross);
     }
-    // Distant moon and a restrained line of waterfront lights.
-    const moon=new THREE.Mesh(new THREE.SphereGeometry(4.2,18,14),new THREE.MeshBasicMaterial({color:0xe7edf4}));
-    moon.position.set(35,34,-235);scene.add(moon);
-    const horizonGlow=new THREE.Mesh(new THREE.PlaneGeometry(110,18),new THREE.MeshBasicMaterial({color:0x174a70,transparent:true,opacity:.42}));
-    horizonGlow.position.set(28,7,-245);scene.add(horizonGlow);
+    const skyline=new THREE.Group();scene.add(skyline);
+    for(let i=0;i<28;i++){const h=18+(i%7)*5,w=7+(i%3)*3,tower=new THREE.Mesh(new THREE.BoxGeometry(w,h,9),buildingMats[i%buildingMats.length]);tower.position.set((i%2?1:-1)*(45+(i%4)*9),h/2,-100-i*17);skyline.add(tower)}
+    const moon=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),new THREE.MeshBasicMaterial({color:0xf2e4c8}));moon.position.set(48,43,-245);scene.add(moon);
     function makeCar(color=0xe9233e,style='vortex',custom={}){
       const root=new THREE.Group();
       const design={vortex:{width:1,length:1,roof:1,wing:1.0,wheel:.43,spokes:10},pulse:{width:.94,length:.98,roof:.92,wing:.65,wheel:.4,spokes:8},apex:{width:1.08,length:1.08,roof:.82,wing:1.5,wheel:.46,spokes:12},venom:{width:1.12,length:1.0,roof:.88,wing:1.35,wheel:.45,spokes:10},phantom:{width:1.02,length:1.06,roof:.94,wing:1.15,wheel:.44,spokes:6},titan:{width:1.16,length:1.12,roof:1.08,wing:.9,wheel:.48,spokes:10}}[style]||{width:1,length:1,roof:1,wing:1,wheel:.43,spokes:10};
@@ -497,7 +471,7 @@
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         dashGroup.children.forEach(d=>{d.position.z+=speed*dt*.72;if(d.position.z>12)d.position.z=-480});
-        scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>16)o.position.z=-480});
+        scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>24)o.position.z-=576});intersectionGroup.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>24)o.position.z-=540});skyline.position.z+=speed*dt*.22;if(skyline.position.z>80)skyline.position.z=-80;
         // Traffic movement and physical arcade collisions.
         rivals.forEach((r,i)=>{
           const u=r.userData;
