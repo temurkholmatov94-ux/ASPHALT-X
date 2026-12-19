@@ -78,6 +78,13 @@
     for(let i=0;i<16;i++)makeCityBlock(i,8-i*36);
     const intersectionGroup=new THREE.Group();scene.add(intersectionGroup);
     for(let z=-12;z>-500;z-=108){
+      // Connected perpendicular streets at each downtown junction.
+      const crossStreet=new THREE.Mesh(new THREE.PlaneGeometry(150,18),roadMat);
+      crossStreet.rotation.x=-Math.PI/2;crossStreet.position.set(0,.012,z);intersectionGroup.add(crossStreet);
+      for(const laneX of [-5.2,5.2]){const laneMark=new THREE.Mesh(new THREE.BoxGeometry(1.1,.025,.14),lineMat);laneMark.position.set(laneX,.035,z-8.4);intersectionGroup.add(laneMark)}
+      const sidewalkEdge=new THREE.Mesh(new THREE.BoxGeometry(150,.16,.65),concrete);
+      sidewalkEdge.position.set(0,.04,z-9.3);intersectionGroup.add(sidewalkEdge);
+      const sidewalkEdge2=sidewalkEdge.clone();sidewalkEdge2.position.z=z+9.3;intersectionGroup.add(sidewalkEdge2);
       const cross=new THREE.Group();cross.position.z=z;
       for(let row=0;row<7;row++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(22,.035,.72),lineMat);stripe.position.set(0,.035,row*1.12-3.4);cross.add(stripe)}
       for(const side of [-1,1]){
