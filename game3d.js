@@ -63,7 +63,7 @@
       for(const x of [-.99,.99]){const skirt=new THREE.Mesh(sideSkirtGeo,carbon);skirt.position.set(x,.53,0);root.add(skirt)}
       const spoiler=new THREE.Mesh(new THREE.BoxGeometry(2.05,.09,.28),carbon);spoiler.position.set(0,1.18,1.78);root.add(spoiler);
       for(const x of [-.72,.72]){const support=new THREE.Mesh(new THREE.BoxGeometry(.07,.28,.08),alloy);support.position.set(x,1.02,1.72);root.add(support)}
-      const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,24),rimGeo=new THREE.CylinderGeometry(.29,.29,.315,20);
+      const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,24),rimGeo=new THREE.CylinderGeometry(.29,.29,.315,20);\n      const wheelParts=[];
       for(const x of [-1.02,1.02])for(const z of [-1.28,1.28]){
         const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.49,z);root.add(wheel);
         const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.set(x*1.015,.49,z);root.add(rim);
@@ -134,14 +134,14 @@
         playerX=THREE.MathUtils.clamp(playerX+steer*dt*(3.2+(drifting?1.8:0)),-6.7,6.7);
         player.position.x=THREE.MathUtils.damp(player.position.x,playerX,.11,dt);
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.22:.09),7,dt);
-        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*(drifting?.2:.07),6,dt);
+        player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*(drifting?.2:.07),6,dt);\n        const wheelSpin=speed*dt*.075;\n        player.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin);\n        rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));\n        player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         dashGroup.children.forEach(d=>{d.position.z+=speed*dt*.72;if(d.position.z>12)d.position.z=-480});
         scenery.children.forEach(o=>{o.position.z+=speed*dt*.72;if(o.position.z>16)o.position.z=-480});
         rivals.forEach((r,i)=>{r.position.z+=speed*dt*.55+dt*(9+i%3*3);if(r.position.z>18){r.position.z=-120-Math.random()*100;r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)]}r.position.x+=Math.sin(now*.0005+i)*dt*.25});
         camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.42,3.8,dt);
         camera.position.y=THREE.MathUtils.damp(camera.position.y,4.35+(drifting?.22:0),3.4,dt);
         camera.lookAt(player.position.x*.2,.85,-14);
-        redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
+        redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();\n        camera.position.z=THREE.MathUtils.damp(camera.position.z,nitro?10.1:9.2,3,dt);
         audioUpdate();
         window.asphaltXMultiplayer?.sendState({x:playerX,speed,steer,drifting});
       }else{
