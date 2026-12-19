@@ -333,34 +333,26 @@
       if(engineCtx){if(engineCtx.state==="suspended")engineCtx.resume();return}
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
       engineCtx=new AC();
-      // A deeper, aggressive 2JZ-inspired inline-six exhaust note.
+      // Smooth, low-rev inline-six engine with a deep exhaust note.
       engineOsc=engineCtx.createOscillator();engineGain=engineCtx.createGain();engineFilter=engineCtx.createBiquadFilter();
-      const harmonics=new Float32Array(12),partials=new Float32Array(12);
-      for(let i=1;i<12;i++){harmonics[i]=1/(i*.78);partials[i]=i%3===0?.16:0}
-      const sixCylinderWave=engineCtx.createPeriodicWave(harmonics,partials,{disableNormalization:false});
-      engineOsc.setPeriodicWave(sixCylinderWave);engineOsc.frequency.value=31;engineFilter.type="lowpass";engineFilter.frequency.value=780;engineFilter.Q.value=.8;
+      engineOsc.type="sawtooth";engineOsc.frequency.value=24;
+      engineFilter.type="lowpass";engineFilter.frequency.value=420;engineFilter.Q.value=.55;
       engineGain.gain.value=.0001;engineOsc.connect(engineFilter);engineFilter.connect(engineGain);engineGain.connect(engineCtx.destination);engineOsc.start();
-      // Higher exhaust rasp adds the metallic edge as revs climb.
-      engineOsc2=engineCtx.createOscillator();engineGain2=engineCtx.createGain();engineOsc2.type="triangle";engineOsc2.frequency.value=65;
-      const raspFilter=engineCtx.createBiquadFilter();raspFilter.type="bandpass";raspFilter.frequency.value=520;raspFilter.Q.value=.7;
-      engineGain2.gain.value=.0001;engineOsc2.connect(raspFilter);raspFilter.connect(engineGain2);engineOsc2.start();
-      // Filtered exhaust texture gives the note a rough, real-world edge.
+      // A restrained second harmonic adds body without a piercing whine.
+      engineOsc2=engineCtx.createOscillator();engineGain2=engineCtx.createGain();
+      const bodyFilter=engineCtx.createBiquadFilter();bodyFilter.type="lowpass";bodyFilter.frequency.value=520;bodyFilter.Q.value=.5;
+      engineOsc2.type="triangle";engineOsc2.frequency.value=48;engineGain2.gain.value=.0001;
+      engineOsc2.connect(bodyFilter);bodyFilter.connect(engineGain2);engineGain2.connect(engineCtx.destination);engineOsc2.start();
+      // Soft exhaust rumble; no turbo whistle or blow-off chirp.
       const noiseBuffer=engineCtx.createBuffer(1,engineCtx.sampleRate*2,engineCtx.sampleRate);
       const noiseData=noiseBuffer.getChannelData(0);for(let i=0;i<noiseData.length;i++)noiseData[i]=Math.random()*2-1;
       exhaustNoise=engineCtx.createBufferSource();exhaustNoise.buffer=noiseBuffer;exhaustNoise.loop=true;
-      exhaustNoiseFilter=engineCtx.createBiquadFilter();exhaustNoiseFilter.type="bandpass";exhaustNoiseFilter.frequency.value=430;exhaustNoiseFilter.Q.value=.65;
+      exhaustNoiseFilter=engineCtx.createBiquadFilter();exhaustNoiseFilter.type="lowpass";exhaustNoiseFilter.frequency.value=260;exhaustNoiseFilter.Q.value=.45;
       exhaustNoiseGain=engineCtx.createGain();exhaustNoiseGain.gain.value=.0001;
       exhaustNoise.connect(exhaustNoiseFilter);exhaustNoiseFilter.connect(exhaustNoiseGain);exhaustNoiseGain.connect(engineCtx.destination);exhaustNoise.start();
-      // Turbo compressor whistle rises with boost pressure.
-      turboOsc=engineCtx.createOscillator();turboGain=engineCtx.createGain();turboFilter=engineCtx.createBiquadFilter();
-      turboOsc.type="sine";turboOsc.frequency.value=700;turboFilter.type="bandpass";turboFilter.frequency.value=1450;turboFilter.Q.value=2.2;
-      turboGain.gain.value=.0001;turboOsc.connect(turboFilter);turboFilter.connect(turboGain);turboGain.connect(engineCtx.destination);turboOsc.start();
-      // Short, airy turbo blow-off valve release.
-      blowoffOsc=engineCtx.createOscillator();blowoffGain=engineCtx.createGain();const blowFilter=engineCtx.createBiquadFilter();
-      blowoffOsc.type="sawtooth";blowoffOsc.frequency.value=1200;blowFilter.type="highpass";blowFilter.frequency.value=650;
-      blowoffGain.gain.value=.0001;blowoffOsc.connect(blowFilter);blowFilter.connect(blowoffGain);blowoffGain.connect(engineCtx.destination);blowoffOsc.start();
-      squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=780;
-      squealGain.gain.value=.0001;squealOsc.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
+      squealOsc=engineCtx.createOscillator();squealGain=engineCtx.createGain();squealOsc.type="triangle";squealOsc.frequency.value=260;
+      const tyreFilter=engineCtx.createBiquadFilter();tyreFilter.type="lowpass";tyreFilter.frequency.value=380;
+      squealGain.gain.value=.0001;squealOsc.connect(tyreFilter);tyreFilter.connect(squealGain);squealGain.connect(engineCtx.destination);squealOsc.start();
     }
     function audioUpdate(){
       if(!engineCtx)return;
@@ -369,17 +361,17 @@
       const gearPosition=Math.max(0,speed/(maxSpeed/6));
       const gear=Math.min(6,Math.floor(gearPosition)+1);
       const gearRpm=Math.min(1,gearPosition-Math.floor(gearPosition));
-      const rpm=Math.min(1,.16+gearRpm*.84+(throttle&&speed<18?.22:0)+(nitro?.08:0));
-      const revs=29+rpm*145+(throttle&&speed<18?rpm*24:0);
-      engineOsc.frequency.setTargetAtTime(revs,t,.035);
-      engineOsc2.frequency.setTargetAtTime(revs*2.015,t,.04);
-      engineFilter.frequency.setTargetAtTime(650+rpm*2150+(throttle?480:0),t,.05);
-      engineGain.gain.setTargetAtTime(active?(throttle?.13:.082):.0001,t,.075);
-      engineGain2.gain.setTargetAtTime(active?(throttle?.034:.014):.0001,t,.085);
-      exhaustNoiseFilter.frequency.setTargetAtTime(330+rpm*1050+(throttle?420:0),t,.06);
-      exhaustNoiseGain.gain.setTargetAtTime(active?(throttle?.018:.008):.0001,t,.08);
-      squealGain.gain.setTargetAtTime(drifting&&speed>65?.025:.0001,t,.08);
-      squealOsc.frequency.setTargetAtTime(700+Math.abs(steer)*220,t,.1);
+      const rpm=Math.min(1,.12+gearRpm*.88+(throttle&&speed<18?.18:0)+(nitro?.06:0));
+      const revs=22+rpm*105+(throttle&&speed<18?rpm*12:0);
+      engineOsc.frequency.setTargetAtTime(revs,t,.09);
+      engineOsc2.frequency.setTargetAtTime(revs*2,t,.1);
+      engineFilter.frequency.setTargetAtTime(300+rpm*520+(throttle?100:0),t,.12);
+      engineGain.gain.setTargetAtTime(active?(throttle?.115:.072):.0001,t,.12);
+      engineGain2.gain.setTargetAtTime(active?(throttle?.025:.012):.0001,t,.13);
+      exhaustNoiseFilter.frequency.setTargetAtTime(190+rpm*230+(throttle?65:0),t,.12);
+      exhaustNoiseGain.gain.setTargetAtTime(active?(throttle?.009:.004):.0001,t,.14);
+      squealGain.gain.setTargetAtTime(drifting&&speed>65?.008:.0001,t,.12);
+      squealOsc.frequency.setTargetAtTime(230+Math.abs(steer)*65,t,.14);
     }
     function begin(){active=true;startAudio();speed=0;playerX=0;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
