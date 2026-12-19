@@ -82,6 +82,18 @@
 
       <section class="race-section" id="race">
         <div class="race-heading"><div class="eyebrow">THE GRID IS YOURS</div><h2>READY TO <em>RACE?</em></h2><p>Select your car and track, then take the wheel.</p></div>
+      <section class="multiplayer-panel" aria-label="Online multiplayer lobby">
+        <div class="multi-copy"><div class="eyebrow">REALTIME MULTIPLAYER</div><h3>RACE <em>TOGETHER.</em></h3><p>Create a room or join a friend's room. Share the room code to meet on the same track.</p></div>
+        <div class="multi-controls">
+          <label>DRIVER NAME<input id="multi-name" maxlength="18" value="Racer" autocomplete="nickname"></label>
+          <button id="multi-create" class="multi-btn">CREATE ROOM ↗</button>
+          <label class="room-code-label">ROOM CODE<input id="multi-room-code" maxlength="8" placeholder="ENTER CODE" autocomplete="off"></label>
+          <button id="multi-join" class="multi-btn multi-secondary">JOIN ROOM</button>
+          <button id="multi-leave" class="multi-btn multi-leave" disabled>LEAVE</button>
+        </div>
+        <div class="multi-status-row"><span id="multi-status" role="status">ONLINE MODE READY · FREE PREVIEW</span><span id="multi-room-display"></span></div>
+        <div class="multi-roster" id="multi-roster" aria-live="polite"><span class="multi-empty">No room joined yet.</span></div>
+      </section>
         <section class="stage" aria-label="ASPHALT-X playable racing game">
           <canvas id="game" aria-label="ASPHALT-X racing game canvas"></canvas><div class="vignette"></div>
           <div class="hud"><div class="hud-left"><div class="eyebrow">POSITION</div><div class="position"><span id="position">1</span><small>/ 4</small></div><div class="lap">LAP <b id="lap">1</b> / 3</div></div><div class="hud-right"><div class="speed"><span id="speed">000</span><small>KM/H</small></div><div class="gear">GEAR <b id="gear">1</b></div></div><div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitro-pct">100%</span></div><div class="nitro-track"><div id="nitro-fill"></div></div></div></div>
@@ -97,6 +109,7 @@
   </div>
   <script src="game.js"></script>
   <script type="module" src="game3d.js"></script>
+  <script type="module" src="multiplayer.js"></script>
   <script>
     document.getElementById('menu-toggle').addEventListener('click',function(){document.querySelector('.site-header').classList.toggle('menu-open')});
   </script>
