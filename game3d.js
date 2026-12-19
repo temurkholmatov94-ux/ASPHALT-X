@@ -4,6 +4,7 @@
   if(!stage||!fallback)return;
   try{
     const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+    const {GLTFLoader}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
     const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
     renderer.setSize(stage.clientWidth,stage.clientHeight);
@@ -210,11 +211,27 @@
       phantom:{name:"PHANTOM S",color:0x9865e8,topSpeed:275,accel:92,handling:1.02,drift:1.35,width:.98,length:1.08},
       titan:{name:"TITAN GT-R",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
     };
+    // CC0 realistic GLB vehicles; procedural cars remain as a loading fallback.
+    const gltfLoader=new GLTFLoader();
+    const carAssetUrls={vortex:"https://cdn.mint.gg/owned-artifacts/925ca97df63c57783b5a6fa5c456f2c91a097e42342f5af345553e3425cda555",pulse:"https://cdn.mint.gg/owned-artifacts/ae7f89e79ee0f1ac526fe373eaf9c452a6e4840aebdeeca741fa8aac7dd50947",apex:"https://cdn.mint.gg/owned-artifacts/aaf9f259c48b347ee9a6cd24e5f0cbcd5926c8b4fe7af542b1937079cbb38166",venom:"https://cdn.mint.gg/owned-artifacts/aaf9f259c48b347ee9a6cd24e5f0cbcd5926c8b4fe7af542b1937079cbb38166",phantom:"https://cdn.mint.gg/owned-artifacts/925ca97df63c57783b5a6fa5c456f2c91a097e42342f5af345553e3425cda555",titan:"https://cdn.mint.gg/owned-artifacts/ae7f89e79ee0f1ac526fe373eaf9c452a6e4840aebdeeca741fa8aac7dd50947"};
+    const loadedCarAssets=new Map();
+    function applyRealCarModel(root,style="vortex"){
+      const url=carAssetUrls[style]||carAssetUrls.vortex;
+      const install=source=>{
+        if(!root||!root.parent)return;
+        const model=source.clone(true);model.rotation.y=Math.PI;
+        const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+        model.position.sub(center);const scale=4.15/Math.max(size.z,.001);model.scale.setScalar(scale);model.position.y+=size.y*scale*.5;
+        root.clear();root.add(model);root.userData.wheels=[];root.userData.realModel=true;
+      };
+      if(loadedCarAssets.has(url)){install(loadedCarAssets.get(url));return}
+      gltfLoader.load(url,gltf=>{loadedCarAssets.set(url,gltf.scene);install(gltf.scene)},undefined,error=>console.warn("ASPHALT-X GLB unavailable; procedural fallback kept",error));
+    }
     let selectedCar=carProfiles.vortex;
     const tuning={engine:0,tyres:0,aero:0,paint:"stock",kit:"factory",rims:"silver",neon:"off",spoiler:"standard",ride:"normal"};
     const paintColors={red:0xf12643,blue:0x168eea,green:0x17a96d,purple:0x8b55db,gold:0xd9a441,white:0xe8edf4,black:0x171b24};
     function tunedStats(){return {topSpeed:selectedCar.topSpeed+tuning.engine*12+tuning.aero*2,accel:selectedCar.accel+tuning.engine*13,handling:selectedCar.handling*(1+tuning.tyres*.075+tuning.aero*.045),drift:selectedCar.drift*(1+tuning.tyres*.035)}}
-    let player=makeCar(selectedCar.color,'vortex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);
+    let player=makeCar(selectedCar.color,'vortex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);applyRealCarModel(player,"vortex");
     const previewCanvas=document.getElementById("garage-preview");
     let previewRenderer=null,previewScene=null,previewCamera=null,previewCar=null;
     if(previewCanvas){
@@ -231,7 +248,7 @@
       if(previewCar)previewScene.remove(previewCar);
       const color=tuning.paint==="stock"?selectedCar.color:paintColors[tuning.paint];
       const style=Object.keys(carProfiles).find(k=>carProfiles[k]===selectedCar)||"vortex";
-      previewCar=makeCar(color,style,tuning);previewCar.scale.set(.95*selectedCar.width,.95,.95*selectedCar.length);previewCar.rotation.y=-.38;previewScene.add(previewCar);
+      previewCar=makeCar(color,style,tuning);previewCar.scale.set(.95*selectedCar.width,.95,.95*selectedCar.length);previewCar.rotation.y=-.38;previewScene.add(previewCar);applyRealCarModel(previewCar,style);
       const name=document.getElementById("showroom-name"),spec=document.getElementById("showroom-spec");
       if(name)name.textContent=selectedCar.name;
       if(spec)spec.textContent=(tuning.kit==="factory"?"FACTORY BODY":tuning.kit.toUpperCase()+" KIT")+" · "+(tuning.neon==="off"?"NO UNDERGLOW":tuning.neon.toUpperCase()+" NEON")+" · "+tuning.rims.toUpperCase()+" RIMS";
@@ -244,7 +261,7 @@
       const replacement=makeCar(color,style,tuning);
       replacement.scale.set(.84*selectedCar.width,.84,.84*selectedCar.length);
       replacement.position.set(player.position.x,0,4);
-      scene.remove(player);player=replacement;scene.add(player);updateGaragePreview();
+      scene.remove(player);player=replacement;scene.add(player);applyRealCarModel(player,style);updateGaragePreview();
     }
     function updateTuningUI(){
       const stats=tunedStats(),put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
@@ -292,7 +309,7 @@
       updateRemote(payload){
         if(!payload?.playerId)return;
         let car=remoteCars.get(payload.playerId);
-        if(!car){car=makeCar(0x22bfe8);car.scale.setScalar(.88);scene.add(car);remoteCars.set(payload.playerId,car)}
+        if(!car){car=makeCar(0x22bfe8);car.scale.setScalar(.88);scene.add(car);applyRealCarModel(car,"pulse");remoteCars.set(payload.playerId,car)}
         car.position.x=THREE.MathUtils.clamp(Number(payload.x)||0,-7,7);
         car.position.z=-13;
         car.position.y=0;
@@ -301,7 +318,7 @@
     };
     const rivals=[];
     const rivalColors=[0x22bfe8,0xd8dce5,0xa56be8,0xe6a13a,0x4bd0a0];
-    function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);rivals.push(c)}
+    function spawnRival(){const style=["pulse","apex","venom","phantom","titan"][rivals.length%5];const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)],style);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);applyRealCarModel(c,style);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
     let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
