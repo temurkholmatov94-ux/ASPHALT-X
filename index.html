@@ -22,7 +22,12 @@
         <div class="hud-right"><div class="speed"><span id="speed">000</span><small>KM/H</small></div><div class="gear">GEAR <b id="gear">1</b></div></div>
         <div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitro-pct">100%</span></div><div class="nitro-track"><div id="nitro-fill"></div></div></div>
       </div>
-      <div class="center-message" id="message"><div class="message-kicker">WELCOME TO THE GRID</div><h1>OWN THE<br><em>ROAD.</em></h1><p>Push your limits. Leave them behind.</p><button id="start-btn" class="primary-btn">START RACE <span>↗</span></button></div>
+      <div class="center-message" id="message"><div class="message-kicker">ASPHALT-X RACING SERIES</div><h1>OWN THE<br><em>ROAD.</em></h1><p>Choose your machine and destination.</p>
+        <div class="garage-selectors">
+          <label>YOUR CAR<select id="car-select"><option value="crimson">Vortex GT · Balanced</option><option value="electric">Pulse R · Acceleration</option><option value="gold">Apex RS · Top speed</option></select></label>
+          <label>RACE LOCATION<select id="track-select"><option value="sunset">Coastal Sunset</option><option value="night">Neon Night</option><option value="desert">Desert Run</option></select></label>
+        </div>
+        <button id="start-btn" class="primary-btn">START RACE <span>↗</span></button></div>
       <div class="pause-layer hidden" id="pause-layer"><h2>PAUSED</h2><p>Take a breath. The road is waiting.</p><button id="resume-btn" class="primary-btn">RESUME RACE</button></div>
       <div class="finish-layer hidden" id="finish-layer"><div class="message-kicker">RACE COMPLETE</div><h2 id="finish-title">FINISH!</h2><p id="finish-copy">You made your mark.</p><button id="restart-btn" class="primary-btn">RACE AGAIN ↻</button></div>
       <div class="controls-hint"><span>←</span><span>STEER</span><span>→</span><i></i><span>SPACE</span><span>NITRO</span><i></i><span>P</span><span>PAUSE</span></div>
