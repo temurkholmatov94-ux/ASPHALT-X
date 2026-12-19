@@ -83,6 +83,11 @@
             <label>TYRES / GRIP<select id="tune-tyres"><option value="0">Road tyres</option><option value="1">Sport tyres</option><option value="2">Semi-slick tyres</option><option value="3">Track slicks</option></select></label>
             <label>AERODYNAMICS<select id="tune-aero"><option value="0">Factory aero</option><option value="1">Street aero</option><option value="2">Track package</option><option value="3">Extreme downforce</option></select></label>
             <label>BODY PAINT<select id="tune-paint"><option value="stock">Factory colour</option><option value="red">Racing red</option><option value="blue">Electric blue</option><option value="green">Emerald green</option><option value="purple">Violet</option><option value="gold">Champagne gold</option><option value="white">Pearl white</option><option value="black">Midnight black</option></select></label>
+            <label>BODY KIT<select id="tune-kit"><option value="factory">Factory body</option><option value="street">Street side blades</option><option value="wide">Widebody track kit</option></select></label>
+            <label>RIM FINISH<select id="tune-rims"><option value="silver">Forged silver</option><option value="black">Satin black</option><option value="gold">Champagne gold</option><option value="red">Crimson alloy</option></select></label>
+            <label>UNDERGLOW<select id="tune-neon"><option value="off">Lights off</option><option value="blue">Electric blue</option><option value="purple">Violet neon</option><option value="green">Emerald neon</option><option value="gold">Gold neon</option></select></label>
+            <label>REAR SPOILER<select id="tune-spoiler"><option value="standard">GT standard</option><option value="low">Low-profile wing</option><option value="large">Competition wing</option></select></label>
+            <label>RIDE HEIGHT<select id="tune-ride"><option value="normal">Factory height</option><option value="high">Raised stance</option></select></label>
           </div>
           <div class="tuning-stats"><div><span>TOP SPEED</span><b id="tune-speed">280</b><small>KM/H</small></div><div><span>ACCELERATION</span><b id="tune-accel">95</b><small>POWER</small></div><div><span>HANDLING</span><b id="tune-handling">88</b><small>GRIP</small></div><div><span>BUILD</span><b id="tune-level">STOCK</b><small>UPGRADE</small></div></div>
           <button type="button" class="tune-reset" id="tune-reset">RESET BUILD</button>
@@ -122,7 +127,7 @@
     <footer class="site-footer" id="about"><div class="footer-brand"><span class="brand-mark">X</span><div><b>ASPHALT-X</b><small>BUILT FOR RACERS. MADE TO WIN.</small></div></div><div class="footer-links"><a href="#garage">GARAGE</a><a href="#tracks">TRACKS</a><a href="#technology">TECHNOLOGY</a><a href="#race">PLAY NOW</a></div><div class="footer-copy">AN ORIGINAL RACING PROJECT<br>© 2026 ASPHALT-X. ALL RIGHTS RESERVED.</div></footer>
   </div>
   <script src="game.js"></script>
-  <script type="module" src="game3d.js?v=3748f35"></script>
+  <script type="module" src="game3d.js?v=garage2"></script>
   <script type="module" src="multiplayer.js"></script>
   <script>
     document.getElementById('menu-toggle').addEventListener('click',function(){document.querySelector('.site-header').classList.toggle('menu-open')});
