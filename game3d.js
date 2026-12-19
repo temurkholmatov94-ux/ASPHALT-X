@@ -80,10 +80,17 @@
     const crossScenery=new THREE.Group();scene.add(crossScenery);
     for(let i=0;i<16;i++)makeCityBlock(i+3,8-i*36,crossScenery,Math.PI/2,'x');
     crossScenery.visible=false;
-    // Repeating east-west road segments keep the surface continuous after a 90-degree turn.
+    // Three parallel east-west avenues with city blocks between them.
+    const eastGridScenery=new THREE.Group();scene.add(eastGridScenery);
+    for(const row of [-1,1]){
+      const district=new THREE.Group();district.position.z=row*160;eastGridScenery.add(district);
+      for(let i=0;i<12;i++)makeCityBlock(i+row*5+20,8-i*42,district,Math.PI/2,'x');
+    }
+    eastGridScenery.visible=false;
+    // Repeating east-west avenues plus north-south connectors form a real street grid.
     const crossRoads=new THREE.Group();scene.add(crossRoads);
-    for(let seg=-1;seg<=1;seg++){
-      const section=new THREE.Group();section.position.x=seg*560;
+    for(const row of [-1,0,1])for(let seg=-1;seg<=1;seg++){
+      const section=new THREE.Group();section.position.set(seg*560,0,row*160);
       const surface=new THREE.Mesh(new THREE.PlaneGeometry(560,25),roadMat);surface.rotation.x=-Math.PI/2;surface.position.y=.008;section.add(surface);
       for(let x=-270;x<280;x+=13)for(const z of [-7.35,-2.45,2.45,7.35]){
         const dash=new THREE.Mesh(new THREE.BoxGeometry(5.4,.025,.12),lineMat);dash.position.set(x,.026,z);section.add(dash);
@@ -93,7 +100,16 @@
       }
       crossRoads.add(section);
     }
-    crossRoads.visible=false;
+    const eastJunctions=new THREE.Group();scene.add(eastJunctions);
+    for(let x=-540;x<=540;x+=108)for(const row of [-1,0,1]){
+      const junction=new THREE.Group();junction.position.set(x,0,row*160);
+      const connector=new THREE.Mesh(new THREE.PlaneGeometry(18,150),roadMat);connector.rotation.x=-Math.PI/2;connector.position.y=.014;junction.add(connector);
+      for(let k=0;k<7;k++){
+        const stripe=new THREE.Mesh(new THREE.BoxGeometry(.72,.035,22),lineMat);stripe.position.set(-7.5+k*2.5,.04,0);junction.add(stripe);
+      }
+      eastJunctions.add(junction);
+    }
+    crossRoads.visible=false;eastJunctions.visible=false;
     const intersectionGroup=new THREE.Group();scene.add(intersectionGroup);
     for(let z=-12;z>-500;z-=108){
       // Connected perpendicular streets at each downtown junction.
@@ -513,12 +529,14 @@
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         const worldStep=speed*dt*.72,worldX=-Math.sin(drivingHeading)*worldStep,worldZ=Math.cos(drivingHeading)*worldStep;
         const eastWest=Math.abs(Math.sin(drivingHeading))>.72;
-        scenery.visible=!eastWest;crossScenery.visible=eastWest;crossRoads.visible=eastWest;intersectionGroup.visible=!eastWest;
+        scenery.visible=!eastWest;crossScenery.visible=eastWest;eastGridScenery.visible=eastWest;crossRoads.visible=eastWest;eastJunctions.visible=eastWest;intersectionGroup.visible=!eastWest;
         dashGroup.visible=!eastWest;
         dashGroup.children.forEach(d=>{d.position.x+=worldX;d.position.z+=worldZ;if(d.position.z>12)d.position.z-=480;if(d.position.x>240)d.position.x=-240;if(d.position.x< -240)d.position.x=240});
         scenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=576;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
         crossScenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>24)o.position.x-=576;if(o.position.x< -24)o.position.x+=576;if(o.position.z>260)o.position.z=-260;if(o.position.z< -260)o.position.z=260});
-        crossRoads.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>840)o.position.x-=1680;if(o.position.x< -840)o.position.x+=1680});
+        eastGridScenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>24)o.position.x-=576;if(o.position.x< -24)o.position.x+=576;if(o.position.z>420)o.position.z=-420;if(o.position.z< -420)o.position.z=420});
+        crossRoads.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>840)o.position.x-=1680;if(o.position.x< -840)o.position.x+=1680;if(o.position.z>480)o.position.z-=960;if(o.position.z< -480)o.position.z+=960});
+        eastJunctions.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>650)o.position.x-=1300;if(o.position.x< -650)o.position.x+=1300;if(o.position.z>480)o.position.z-=960;if(o.position.z< -480)o.position.z+=960});
         intersectionGroup.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=540;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
         skyline.position.x+=worldX*.22;skyline.position.z+=worldZ*.22;if(skyline.position.z>80)skyline.position.z=-80;
         // Traffic movement and physical arcade collisions.
