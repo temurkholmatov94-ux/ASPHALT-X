@@ -260,11 +260,11 @@
         window.dispatchEvent(new CustomEvent("asphalt-car-model",{detail:{status:"error",style,message:String(error)}}));
       });
     }
-    let selectedCar=carProfiles.vortex;
+    let selectedCar=carProfiles.apex;
     const tuning={engine:0,tyres:0,aero:0,paint:"stock",kit:"factory",rims:"silver",neon:"off",spoiler:"standard",ride:"normal"};
     const paintColors={red:0xf12643,blue:0x168eea,green:0x17a96d,purple:0x8b55db,gold:0xd9a441,white:0xe8edf4,black:0x171b24};
     function tunedStats(){return {topSpeed:selectedCar.topSpeed+tuning.engine*12+tuning.aero*2,accel:selectedCar.accel+tuning.engine*13,handling:selectedCar.handling*(1+tuning.tyres*.075+tuning.aero*.045),drift:selectedCar.drift*(1+tuning.tyres*.035)}}
-    let player=makeCar(selectedCar.color,'vortex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);applyRealCarModel(player,"vortex");
+    let player=makeCar(selectedCar.color,'apex');player.scale.set(.84,.84,.84);player.position.set(0,0,4);scene.add(player);applyRealCarModel(player,"apex");
     const previewCanvas=document.getElementById("garage-preview");
     let previewRenderer=null,previewScene=null,previewCamera=null,previewCar=null;
     if(previewCanvas){
