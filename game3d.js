@@ -215,17 +215,43 @@
     const gltfLoader=new GLTFLoader();
     const carAssetUrls={vortex:"https://cdn.mint.gg/owned-artifacts/925ca97df63c57783b5a6fa5c456f2c91a097e42342f5af345553e3425cda555",pulse:"https://cdn.mint.gg/owned-artifacts/ae7f89e79ee0f1ac526fe373eaf9c452a6e4840aebdeeca741fa8aac7dd50947",apex:"https://cdn.mint.gg/owned-artifacts/aaf9f259c48b347ee9a6cd24e5f0cbcd5926c8b4fe7af542b1937079cbb38166",venom:"https://cdn.mint.gg/owned-artifacts/8613efbd52c92ba1b9c577dc3845483bdc53861edad274584ec178b602b27cef",phantom:"https://cdn.mint.gg/owned-artifacts/495f3c9bf3c505d59c74d64dcfb11f2864bf28befeef77b4efad1705df8cfc01",titan:"https://cdn.mint.gg/owned-artifacts/acc954efb46bff72fba0f3f1135e5a658b6bce6c5882ff1c2259c78f5ab1bfe4"};
     const loadedCarAssets=new Map();
+    const failedCarAssets=new Set();
     function applyRealCarModel(root,style="vortex"){
       const url=carAssetUrls[style]||carAssetUrls.vortex;
       const install=source=>{
         if(!root||!root.parent)return;
-        const model=source.clone(true);model.rotation.y=Math.PI;
-        const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-        model.position.sub(center);const scale=4.15/Math.max(size.z,.001);model.scale.setScalar(scale);model.position.y+=size.y*scale*.5;
-        root.clear();root.add(model);root.userData.wheels=[];root.userData.realModel=true;
+        const model=source.clone(true);
+        model.rotation.y=Math.PI;
+        model.updateMatrixWorld(true);
+        let bounds=new THREE.Box3().setFromObject(model);
+        let size=bounds.getSize(new THREE.Vector3());
+        const longest=Math.max(size.x,size.z);
+        if(!Number.isFinite(longest)||longest<.05){console.warn("ASPHALT-X invalid car dimensions",style,size);return}
+        // The race chassis is about 4.4 game units long; keep real proportions.
+        const scale=4.4/longest;
+        model.scale.setScalar(scale);
+        model.updateMatrixWorld(true);
+        bounds.setFromObject(model);
+        const center=bounds.getCenter(new THREE.Vector3());
+        model.position.x-=center.x;
+        model.position.z-=center.z;
+        model.position.y-=bounds.min.y;
+        model.updateMatrixWorld(true);
+        root.clear();
+        root.add(model);
+        root.userData.wheels=[];
+        root.userData.realModel=true;
+        root.userData.modelStyle=style;
       };
       if(loadedCarAssets.has(url)){install(loadedCarAssets.get(url));return}
-      gltfLoader.load(url,gltf=>{loadedCarAssets.set(url,gltf.scene);install(gltf.scene)},undefined,error=>console.warn("ASPHALT-X GLB unavailable; procedural fallback kept",error));
+      if(failedCarAssets.has(url))return;
+      gltfLoader.load(url,gltf=>{
+        loadedCarAssets.set(url,gltf.scene);
+        install(gltf.scene);
+      },undefined,error=>{
+        failedCarAssets.add(url);
+        console.error("ASPHALT-X failed to load real vehicle:",style,url,error);
+      });
     }
     let selectedCar=carProfiles.vortex;
     const tuning={engine:0,tyres:0,aero:0,paint:"stock",kit:"factory",rims:"silver",neon:"off",spoiler:"standard",ride:"normal"};
