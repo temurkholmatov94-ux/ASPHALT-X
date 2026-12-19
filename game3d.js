@@ -304,7 +304,7 @@
     function spawnRival(){const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)]);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
-    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,squealOsc=null,squealGain=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false;
+    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
     const driftSmoke=[];
@@ -343,7 +343,14 @@
       // Higher exhaust rasp adds the metallic edge as revs climb.
       engineOsc2=engineCtx.createOscillator();engineGain2=engineCtx.createGain();engineOsc2.type="triangle";engineOsc2.frequency.value=65;
       const raspFilter=engineCtx.createBiquadFilter();raspFilter.type="bandpass";raspFilter.frequency.value=520;raspFilter.Q.value=.7;
-      engineGain2.gain.value=.0001;engineOsc2.connect(raspFilter);raspFilter.connect(engineGain2);engineGain2.connect(engineCtx.destination);engineOsc2.start();
+      engineGain2.gain.value=.0001;engineOsc2.connect(raspFilter);raspFilter.connect(engineGain2);engineOsc2.start();
+      // Filtered exhaust texture gives the note a rough, real-world edge.
+      const noiseBuffer=engineCtx.createBuffer(1,engineCtx.sampleRate*2,engineCtx.sampleRate);
+      const noiseData=noiseBuffer.getChannelData(0);for(let i=0;i<noiseData.length;i++)noiseData[i]=Math.random()*2-1;
+      exhaustNoise=engineCtx.createBufferSource();exhaustNoise.buffer=noiseBuffer;exhaustNoise.loop=true;
+      exhaustNoiseFilter=engineCtx.createBiquadFilter();exhaustNoiseFilter.type="bandpass";exhaustNoiseFilter.frequency.value=430;exhaustNoiseFilter.Q.value=.65;
+      exhaustNoiseGain=engineCtx.createGain();exhaustNoiseGain.gain.value=.0001;
+      exhaustNoise.connect(exhaustNoiseFilter);exhaustNoiseFilter.connect(exhaustNoiseGain);exhaustNoiseGain.connect(engineCtx.destination);exhaustNoise.start();
       // Turbo compressor whistle rises with boost pressure.
       turboOsc=engineCtx.createOscillator();turboGain=engineCtx.createGain();turboFilter=engineCtx.createBiquadFilter();
       turboOsc.type="sine";turboOsc.frequency.value=700;turboFilter.type="bandpass";turboFilter.frequency.value=1450;turboFilter.Q.value=2.2;
@@ -358,18 +365,33 @@
     function audioUpdate(){
       if(!engineCtx)return;
       const t=engineCtx.currentTime,nitro=!!(pressed.Space||pressed.ShiftLeft),throttle=!!(pressed.ArrowUp||pressed.KeyW);
-      const rpm=Math.min(1,speed/Math.max(1,tunedStats().topSpeed));
-      const revs=30+rpm*112+(throttle?rpm*24:0)+(nitro?22:0);
-      engineOsc.frequency.setTargetAtTime(revs,t,.045);
-      engineOsc2.frequency.setTargetAtTime(revs*2.02,t,.05);
-      engineFilter.frequency.setTargetAtTime(620+rpm*1750+(throttle?520:0),t,.06);
-      engineGain.gain.setTargetAtTime(active?(throttle?.115:.078):.0001,t,.09);
-      engineGain2.gain.setTargetAtTime(active?(throttle?.026:.012):.0001,t,.1);
-      turboOsc.frequency.setTargetAtTime(680+rpm*1650+(nitro?650:0)+(throttle?260:0),t,.045);
-      turboFilter.frequency.setTargetAtTime(1100+rpm*2300+(nitro?900:0),t,.06);
-      turboGain.gain.setTargetAtTime(active?(.001+rpm*(throttle?.052:.024)+(nitro?.035:0)):.0001,t,.075);
+      const maxSpeed=Math.max(1,tunedStats().topSpeed);
+      const gearPosition=Math.max(0,speed/(maxSpeed/6));
+      const gear=Math.min(6,Math.floor(gearPosition)+1);
+      const gearRpm=Math.min(1,gearPosition-Math.floor(gearPosition));
+      const rpm=Math.min(1,.16+gearRpm*.84+(throttle&&speed<18?.22:0)+(nitro?.08:0));
+      const revs=29+rpm*145+(throttle&&speed<18?rpm*24:0);
+      engineOsc.frequency.setTargetAtTime(revs,t,.035);
+      engineOsc2.frequency.setTargetAtTime(revs*2.015,t,.04);
+      engineFilter.frequency.setTargetAtTime(650+rpm*2150+(throttle?480:0),t,.05);
+      engineGain.gain.setTargetAtTime(active?(throttle?.13:.082):.0001,t,.075);
+      engineGain2.gain.setTargetAtTime(active?(throttle?.034:.014):.0001,t,.085);
+      exhaustNoiseFilter.frequency.setTargetAtTime(330+rpm*1050+(throttle?420:0),t,.06);
+      exhaustNoiseGain.gain.setTargetAtTime(active?(throttle?.018:.008):.0001,t,.08);
+      turboOsc.frequency.setTargetAtTime(650+rpm*1850+(nitro?720:0)+(throttle?260:0),t,.04);
+      turboFilter.frequency.setTargetAtTime(1050+rpm*2500+(nitro?950:0),t,.05);
+      turboGain.gain.setTargetAtTime(active?(.001+rpm*(throttle?.058:.02)+(nitro?.04:0)):.0001,t,.065);
       squealGain.gain.setTargetAtTime(drifting&&speed>65?.025:.0001,t,.08);
       squealOsc.frequency.setTargetAtTime(700+Math.abs(steer)*220,t,.1);
+      // Brief ignition cut and turbo flutter on each upshift.
+      if(active&&gear>lastAudioGear){
+        engineGain.gain.cancelScheduledValues(t);engineGain.gain.setValueAtTime(.035,t);engineGain.gain.linearRampToValueAtTime(throttle?.13:.082,t+.11);
+        turboGain.gain.cancelScheduledValues(t);turboGain.gain.setValueAtTime(.0001,t);turboGain.gain.linearRampToValueAtTime(.035,t+.055);turboGain.gain.linearRampToValueAtTime(.012,t+.2);
+        blowoffOsc.frequency.cancelScheduledValues(t);blowoffGain.gain.cancelScheduledValues(t);
+        blowoffOsc.frequency.setValueAtTime(1350,t);blowoffOsc.frequency.exponentialRampToValueAtTime(520,t+.16);
+        blowoffGain.gain.setValueAtTime(.0001,t);blowoffGain.gain.exponentialRampToValueAtTime(.024,t+.012);blowoffGain.gain.exponentialRampToValueAtTime(.0001,t+.19);
+      }
+      lastAudioGear=gear;
       if((previousNitro&&!nitro)||(previousThrottle&&!throttle&&speed>35)){
         blowoffOsc.frequency.cancelScheduledValues(t);blowoffGain.gain.cancelScheduledValues(t);
         blowoffOsc.frequency.setValueAtTime(1550,t);blowoffOsc.frequency.exponentialRampToValueAtTime(390,t+.22);
