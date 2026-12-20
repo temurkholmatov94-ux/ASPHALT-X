@@ -4,7 +4,7 @@
   if(!stage||!fallback)return;
   try{
     const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-    const {GLTFLoader}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
+    const {GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");
     const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
     renderer.setSize(stage.clientWidth,stage.clientHeight);
@@ -693,5 +693,5 @@
     requestAnimationFrame(animate);
     stage.classList.add("has-3d");
     stage.dataset.graphics="3d";
-  }catch(err){console.warn("ASPHALT-X 3D mode unavailable; using 2D fallback.",err);fallback.style.display="block";document.getElementById("game3d")?.remove()}
+  }catch(err){window.__ASPHALT_X_3D_ERROR=String(err?.stack||err);console.error("ASPHALT-X 3D initialization failed:",err);fallback.style.display="block";document.getElementById("game3d")?.remove();let panel=document.getElementById("asphalt-graphics-error");if(!panel){panel=document.createElement("div");panel.id="asphalt-graphics-error";panel.style.cssText="margin:10px;padding:10px;border:1px solid #ef1d3b;border-radius:8px;background:#160a0e;color:#ffdce2;font:12px monospace;white-space:pre-wrap;overflow-wrap:anywhere";stage.appendChild(panel)}panel.textContent="3D CITY FAILED TO START: "+String(err?.message||err)}
 })();
