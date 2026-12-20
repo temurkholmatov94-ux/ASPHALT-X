@@ -387,7 +387,7 @@
     function spawnRival(){const style=["vortex","pulse","apex","venom","phantom","titan"][rivals.length%6];const c=makeCar(rivalColors[Math.floor(Math.random()*rivalColors.length)],style);c.scale.setScalar(.86);c.position.set([-5.7,0,5.7][Math.floor(Math.random()*3)],0,-100-Math.random()*120);c.userData.vx=0;c.userData.vz=0;c.userData.spin=0;c.userData.hitLock=0;scene.add(c);applyRealCarModel(c,style);rivals.push(c)}
     for(let i=0;i<5;i++)spawnRival();
     const skyGlow=new THREE.Mesh(new THREE.SphereGeometry(8,12,8),new THREE.MeshBasicMaterial({color:0xe77c58}));skyGlow.position.set(-32,23,-190);scene.add(skyGlow);
-    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drivingHeading=0,turnCooldown=0,turning=false,drifting=false,driftVelocity=0,driftAngle=0,engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
+    let active=false,last=performance.now(),speed=0,playerX=0,steer=0,drivingHeading=0,turnCooldown=0,turning=false,drifting=false,driftVelocity=0,driftAngle=0,raceDistance=0,raceLap=1;\n    const RACE_LAP_LENGTH=540,RACE_LAPS=3;\n    engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
     let crashFlash=0,crashShake=0,crashSpin=0,playerImpactVX=0,playerImpactYaw=0,playerHitLock=0;
     const sparks=[];
     const driftSmoke=[];
@@ -477,7 +477,7 @@
       nitroNoiseFilter.frequency.setTargetAtTime(180+rpm*100,t,.1);
       nitroNoiseGain.gain.setTargetAtTime(active&&nitro?.022:.0001,t,.1);
     }
-    function begin(){active=true;startAudio();speed=0;playerX=0;drivingHeading=0;turnCooldown=0;turning=false;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
+    function begin(){active=true;startAudio();speed=0;raceDistance=0;raceLap=1;document.getElementById("lap").textContent="1";document.getElementById("finish-layer")?.classList.add("hidden");document.getElementById("pause-layer")?.classList.add("hidden");playerX=0;drivingHeading=0;turnCooldown=0;turning=false;driftVelocity=0;driftAngle=0;driftSmokeClock=0;skidClock=0;driftSmoke.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()});driftSmoke.length=0;skidMarks.forEach(p=>{scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()});skidMarks.length=0;playerImpactVX=0;playerImpactYaw=0;playerHitLock=0;sparks.forEach(p=>scene.remove(p.mesh));sparks.length=0;rivals.forEach((r,i)=>{r.position.z=-65-i*30;r.position.x=[-5.7,0,5.7][i%3]});}
     document.getElementById("start-btn")?.addEventListener("click",begin);
     document.getElementById("restart-btn")?.addEventListener("click",begin);
     document.getElementById("resume-btn")?.addEventListener("click",()=>{active=true;startAudio()});
@@ -545,6 +545,18 @@
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         const worldStep=speed*dt*.72,worldX=-Math.sin(drivingHeading)*worldStep,worldZ=Math.cos(drivingHeading)*worldStep;
+        raceDistance+=worldStep;
+        const nextLap=Math.min(RACE_LAPS,Math.floor(raceDistance/RACE_LAP_LENGTH)+1);
+        if(nextLap!==raceLap){raceLap=nextLap;document.getElementById("lap").textContent=String(raceLap)}
+        if(raceDistance>=RACE_LAP_LENGTH*RACE_LAPS){
+          active=false;speed=0;
+          const finish=document.getElementById("finish-layer");
+          const title=document.getElementById("finish-title");
+          const copy=document.getElementById("finish-copy");
+          if(title)title.textContent="RACE COMPLETE!";
+          if(copy)copy.textContent="Three laps finished. Ready for another run?";
+          finish?.classList.remove("hidden");
+        }
         const eastWest=Math.abs(Math.sin(drivingHeading))>.72;
         scenery.visible=!eastWest;crossScenery.visible=eastWest;eastGridScenery.visible=eastWest;crossRoads.visible=eastWest;eastJunctions.visible=eastWest;intersectionGroup.visible=!eastWest;
         dashGroup.visible=!eastWest;
