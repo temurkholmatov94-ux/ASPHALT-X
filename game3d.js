@@ -56,7 +56,13 @@
         }
         const shop=new THREE.Mesh(new THREE.BoxGeometry(width*.82,2.5,.16),shopMats[index%shopMats.length]);shop.position.set(0,2,side===1?-depth/2-.13:depth/2+.13);building.add(shop);
         const awning=new THREE.Mesh(new THREE.BoxGeometry(width*.88,.22,.85),curbRed);awning.position.set(0,3.35,side===1?-depth/2-.45:depth/2+.45);building.add(awning);
-        const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.22,.55,.65),lampMetal);roof.position.set(width*.22,height+.28,0);building.add(roof);block.add(building);
+        const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.22,.55,.65),lampMetal);roof.position.set(width*.22,height+.28,0);building.add(roof);
+        // Rooftop HVAC, parapets and facade bands add believable city architecture.
+        for(let floor=2.2;floor<height;floor+=2.15){const band=new THREE.Mesh(new THREE.BoxGeometry(width+.16,.09,depth+.16),mat(0x87939d,.28,.62));band.position.y=floor;building.add(band)}
+        for(let unit=0;unit<2;unit++){const hvac=new THREE.Mesh(new THREE.BoxGeometry(1.25,.72,1.05),mat(0x69727c,.48,.56));hvac.position.set(-width*.2+unit*width*.4,height+.38,-depth*.18);building.add(hvac);const vent=new THREE.Mesh(new THREE.BoxGeometry(.86,.08,.7),lampMetal);vent.position.set(hvac.position.x,height+.77,hvac.position.z);building.add(vent)}
+        const parapet=new THREE.Mesh(new THREE.BoxGeometry(width+.25,.48,depth+.25),mat(0x4b5661,.2,.78));parapet.position.y=height+.18;building.add(parapet);
+        const frontZ=side===1?-depth/2-.16:depth/2+.16;
+        const shopGlass=new THREE.Mesh(new THREE.BoxGeometry(width*.78,1.25,.07),new THREE.MeshPhysicalMaterial({color:0x79b9d0,metalness:.25,roughness:.18,transparent:true,opacity:.62}));shopGlass.position.set(0,1.28,frontZ);building.add(shopGlass);block.add(building);
         for(let t=0;t<2;t++){
           const tz=-11+t*22,trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,3.3,7),treeBark);trunk.position.set(side*13.9,1.75,tz);block.add(trunk);
           const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,9,7),leafMats[(index+t)%2]);crown.position.set(side*13.9,3.75,tz);crown.scale.set(1,1.15,1);block.add(crown);
@@ -73,6 +79,24 @@
       parked.position.set((index%2?1:-1)*10.35,.015,index%3===0?-8:8);
       parked.rotation.y=index%2?Math.PI:0;
       block.add(parked);
+      // Double-arm LED streetlights and litter bins along both sidewalks.
+      for(const side of [-1,1]){
+        const lampX=side*12.2;
+        const streetPole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,7.2,8),lampMetal);streetPole.position.set(lampX,3.6,0);block.add(streetPole);
+        const arm=new THREE.Mesh(new THREE.BoxGeometry(.95,.09,.1),lampMetal);arm.position.set(lampX-side*.42,7.08,0);block.add(arm);
+        const head=new THREE.Mesh(new THREE.BoxGeometry(.72,.16,.34),new THREE.MeshStandardMaterial({color:0xffe5b2,emissive:0xffc66e,emissiveIntensity:1.7,roughness:.35}));head.position.set(lampX-side*.82,6.98,0);block.add(head);
+        const bin=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.85,9),mat(0x39434c,.35,.7));bin.position.set(side*14.5,.48,5);block.add(bin);
+      }
+      // Sheltered bus stops, benches and route markers on selected blocks.
+      if(index%4===0){
+        const shelter=new THREE.Group();
+        const glass=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.25,.12),new THREE.MeshPhysicalMaterial({color:0x6ca7bc,transparent:true,opacity:.28,roughness:.18}));glass.position.y=1.25;shelter.add(glass);
+        const roof=new THREE.Mesh(new THREE.BoxGeometry(4.1,.16,1.35),lampMetal);roof.position.set(0,2.45,.45);shelter.add(roof);
+        const bench=new THREE.Mesh(new THREE.BoxGeometry(2.25,.18,.48),mat(0x8a6547,.12,.72));bench.position.set(0,.62,.48);shelter.add(bench);
+        for(const px of [-1.7,1.7]){const support=new THREE.Mesh(new THREE.BoxGeometry(.1,2.35,.1),lampMetal);support.position.set(px,1.2,.45);shelter.add(support)}
+        shelter.position.set(-10.4,0,0);block.add(shelter);
+        const sign=new THREE.Mesh(new THREE.BoxGeometry(.72,1.65,.12),mat(0x176c9a,.2,.5));sign.position.set(-13.4,1.45,0);block.add(sign);
+      }
       parent.add(block);
     }
     for(let i=0;i<16;i++)makeCityBlock(i,8-i*36);
