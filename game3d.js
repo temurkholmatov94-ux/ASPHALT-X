@@ -221,13 +221,15 @@
       }
       // Wide performance tyres, multi-spoke forged rims and brake hubs.
       const wheelGeo=new THREE.CylinderGeometry(design.wheel,design.wheel,.31,32),rimGeo=new THREE.CylinderGeometry(design.wheel*.72,design.wheel*.72,.325,24);
-      const wheelParts=[];
+      const wheelParts=[],steeringWheels=[];
       for(const x of [-1.02,1.02])for(const z of [-1.28,1.28]){
-        const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.49,z);root.add(wheel);
-        const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.set(x*1.015,.49,z);root.add(rim);
-        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.34,20),carbon);hub.rotation.z=Math.PI/2;hub.position.set(x*1.02,.49,z);root.add(hub);
-        for(let spoke=0;spoke<design.spokes;spoke++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.025,.29,.045),alloy);bar.position.set(x*1.035,.49,z);bar.rotation.x=spoke*Math.PI*2/design.spokes;bar.rotation.z=Math.PI/2;root.add(bar);wheelParts.push(bar)}
+        const pivot=new THREE.Group();pivot.position.set(x,.49,z);root.add(pivot);
+        const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;pivot.add(wheel);
+        const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.x=.012;pivot.add(rim);
+        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.34,20),carbon);hub.rotation.z=Math.PI/2;pivot.add(hub);
+        for(let spoke=0;spoke<design.spokes;spoke++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.025,.29,.045),alloy);bar.position.x=.015;bar.rotation.x=spoke*Math.PI*2/design.spokes;bar.rotation.z=Math.PI/2;pivot.add(bar);wheelParts.push(bar)}
         wheelParts.push(wheel,rim,hub);
+        if(z<0)steeringWheels.push(pivot);
         const arch=new THREE.Mesh(new THREE.TorusGeometry(design.wheel+.04,.045,7,28,Math.PI),carbon);arch.rotation.z=Math.PI;arch.position.set(x*.98,.49,z);root.add(arch);
       }
       // Razor-thin LED headlights, rear light bar and quad exhausts.
@@ -266,7 +268,7 @@
       }
       if(custom.kit==="wide"){for(const side of [-1,1])for(const z of [-1.28,1.28]){const flare=new THREE.Mesh(new THREE.BoxGeometry(.16,.3,.82),carbon);flare.position.set(side*1.12,.61,z);root.add(flare)}const lip=new THREE.Mesh(new THREE.BoxGeometry(2.42,.07,.34),paint);lip.position.set(0,.43,-2.12);root.add(lip)}else if(custom.kit==="street"){for(const side of [-1,1]){const blade=new THREE.Mesh(new THREE.BoxGeometry(.2,.07,2.8),paint);blade.position.set(side*1.03,.38,0);root.add(blade)}}
       root.position.y=custom.ride==="high"?.12:0;
-      root.userData.wheels=wheelParts;
+      root.userData.wheels=wheelParts;root.userData.steeringWheels=steeringWheels;
       return root;
     }
     const carProfiles={
@@ -573,11 +575,19 @@
         const steeringNudge=steer*(drifting?2.2:7.2)*tunedStats().handling*dt;
         playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-9.1,9.1);
         player.position.x=THREE.MathUtils.clamp(THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt),-9.1,9.1);
+        // Solid boulevard edge barriers: stop the car instead of letting it pass through roadside blocks.
+        const roadLimit=10.65;
+        if(Math.abs(player.position.x)>roadLimit){
+          const wallSide=Math.sign(player.position.x);
+          player.position.x=wallSide*roadLimit;playerX=player.position.x;driftVelocity=0;
+          if(speed>8&&playerHitLock<now){speed*=.38;playerImpactVX=-wallSide*Math.min(7,speed*.08);playerHitLock=now+650;crashFlash=.7;crashShake=.8;crashSpin=wallSide*.45;burstSparks(player.position.x,player.position.z,wallSide)}
+        }
         // Point the nose into the corner while the rear swings outward.
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.3:.075),drifting?4.5:7,dt);
         player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-drivingHeading-driftAngle-steer*(drifting?.08:.035)+playerImpactYaw,drifting?4.2:6,dt);
         const wheelSpin=speed*dt*.075;
         player.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin);
+        player.userData.steeringWheels?.forEach(w=>w.rotation.y=THREE.MathUtils.damp(w.rotation.y,-steer*.48,10,dt));
         rivals.forEach(r=>r.userData.wheels?.forEach(w=>w.rotation.x+=wheelSpin*.8));
         player.position.y=.018+Math.sin(now*.018)*Math.min(.018,speed*.00007);
         const worldStep=speed*dt*.72,worldX=-Math.sin(drivingHeading)*worldStep,worldZ=Math.cos(drivingHeading)*worldStep;
