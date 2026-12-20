@@ -103,14 +103,14 @@
     // A second, perpendicular avenue with its own blocks on both sides.
     const crossScenery=new THREE.Group();scene.add(crossScenery);
     for(let i=0;i<16;i++)makeCityBlock(i+3,8-i*36,crossScenery,Math.PI/2,'x');
-    crossScenery.visible=false;
+    crossScenery.visible=true;
     // Three parallel east-west avenues with city blocks between them.
     const eastGridScenery=new THREE.Group();scene.add(eastGridScenery);
     for(const row of [-1,1]){
       const district=new THREE.Group();district.position.z=row*160;eastGridScenery.add(district);
       for(let i=0;i<12;i++)makeCityBlock(i+row*5+20,8-i*42,district,Math.PI/2,'x');
     }
-    eastGridScenery.visible=false;
+    eastGridScenery.visible=true;
     // Repeating east-west avenues plus north-south connectors form a real street grid.
     const crossRoads=new THREE.Group();scene.add(crossRoads);
     for(const row of [-1,0,1])for(let seg=-1;seg<=1;seg++){
@@ -138,12 +138,21 @@
       for(const edgeX of [-11.1,11.1]){
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.22,.045,150),new THREE.MeshBasicMaterial({color:0xf4f4ed}));edge.position.set(edgeX,.045,0);junction.add(edge);
       }
+      // Proper zebra crossing: transverse bars across the north-south connector.
+      const zebraMat=new THREE.MeshBasicMaterial({color:0xf7f0d8});
       for(let k=0;k<7;k++){
-        const stripe=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,22),new THREE.MeshBasicMaterial({color:0xf7f0d8}));stripe.position.set(-7.5+k*2.5,.05,0);junction.add(stripe);
+        const stripe=new THREE.Mesh(new THREE.BoxGeometry(22,.055,.72),zebraMat);
+        stripe.position.set(0,.055,-10.8+k*1.8);junction.add(stripe);
+      }
+      // Traffic signal poles and signal heads on both sides of the junction.
+      for(const side of [-1,1]){
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,5.8,8),lampMetal);pole.position.set(side*14,2.9,-14);junction.add(pole);
+        const head=new THREE.Mesh(new THREE.BoxGeometry(.52,1.35,.46),blackMat);head.position.set(side*14,5.7,-14);junction.add(head);
+        for(let lamp=0;lamp<3;lamp++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:[0xff344f,0xffc34d,0x35d68a][lamp]}));bulb.position.set(side*14,6.05-lamp*.4,-13.73);junction.add(bulb)}
       }
       eastJunctions.add(junction);
     }
-    crossRoads.visible=false;eastJunctions.visible=false;
+    crossRoads.visible=true;eastJunctions.visible=true;
     const intersectionGroup=new THREE.Group();scene.add(intersectionGroup);
     for(let z=-12;z>-500;z-=108){
       // Connected perpendicular streets at each downtown junction.
@@ -581,9 +590,9 @@
           if(copy)copy.textContent="Three laps finished. Ready for another run?";
           finish?.classList.remove("hidden");
         }
-        const eastWest=Math.abs(Math.sin(drivingHeading))>.72;
-        scenery.visible=!eastWest;crossScenery.visible=eastWest;eastGridScenery.visible=eastWest;crossRoads.visible=eastWest;eastJunctions.visible=eastWest;intersectionGroup.visible=!eastWest;
-        dashGroup.visible=!eastWest;
+        // Keep every avenue and district visible together as one connected city grid.
+        scenery.visible=true;crossScenery.visible=true;eastGridScenery.visible=true;
+        crossRoads.visible=true;eastJunctions.visible=true;intersectionGroup.visible=true;dashGroup.visible=true;
         dashGroup.children.forEach(d=>{d.position.x+=worldX;d.position.z+=worldZ;if(d.position.z>12)d.position.z-=480;if(d.position.x>240)d.position.x=-240;if(d.position.x< -240)d.position.x=240});
         scenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=576;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
         crossScenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>24)o.position.x-=576;if(o.position.x< -24)o.position.x+=576;if(o.position.z>260)o.position.z=-260;if(o.position.z< -260)o.position.z=260});
