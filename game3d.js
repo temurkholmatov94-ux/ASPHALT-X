@@ -4,7 +4,7 @@
   if(!stage||!fallback)return;
   try{
     const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-    const {GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");
+    let GLTFLoader=null;try{const loaderModule=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");GLTFLoader=loaderModule.GLTFLoader;}catch(loaderError){console.warn("[ASPHALT-X] Optional GLTFLoader unavailable; starting 3D city with built-in car models.",loaderError);}
     const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
     renderer.setSize(stage.clientWidth,stage.clientHeight);
@@ -278,11 +278,12 @@
       titan:{name:"WHITE SPORTS CAR",color:0xd5e0eb,topSpeed:300,accel:105,handling:.88,drift:.82,width:1.12,length:1.08}
     };
     // CC0 realistic GLB vehicles; procedural cars remain as a loading fallback.
-    const gltfLoader=new GLTFLoader();
+    const gltfLoader=GLTFLoader?new GLTFLoader():null;
     const carAssetUrls={vortex:"https://cdn.mint.gg/owned-artifacts/976c83fc5cb1b2fa07eb22a3b938efe95ad8bdb77c5e1650950ce33d3a4da6d6",pulse:"https://cdn.mint.gg/owned-artifacts/5fd14cf8dd82a15b4716da69bd19d70293fa63db75b1f017f960e8b5439fff87",apex:"https://cdn.mint.gg/owned-artifacts/aea794d9f72dc46ad1dbde93db24a3e51704af4e9482fdbe6dbda56c66b9b322",venom:"https://cdn.mint.gg/owned-artifacts/8613efbd52c92ba1b9c577dc3845483bdc53861edad274584ec178b602b27cef",phantom:"https://cdn.mint.gg/owned-artifacts/a48562173ee793d79703636cb0ccc623ae9b75bd3299837797fbad45f7dc6946",titan:"https://cdn.mint.gg/owned-artifacts/acc954efb46bff72fba0f3f1135e5a658b6bce6c5882ff1c2259c78f5ab1bfe4"};
     const loadedCarAssets=new Map();
     const failedCarAssets=new Set();
     function applyRealCarModel(root,style="vortex"){
+      if(!gltfLoader)return;
       const url=carAssetUrls[style]||carAssetUrls.vortex;
       const install=source=>{
         if(!root||!root.parent)return;
@@ -693,5 +694,5 @@
     requestAnimationFrame(animate);
     stage.classList.add("has-3d");
     stage.dataset.graphics="3d";
-  }catch(err){window.__ASPHALT_X_3D_ERROR=String(err?.stack||err);console.error("ASPHALT-X 3D initialization failed:",err);fallback.style.display="block";document.getElementById("game3d")?.remove();let panel=document.getElementById("asphalt-graphics-error");if(!panel){panel=document.createElement("div");panel.id="asphalt-graphics-error";panel.style.cssText="margin:10px;padding:10px;border:1px solid #ef1d3b;border-radius:8px;background:#160a0e;color:#ffdce2;font:12px monospace;white-space:pre-wrap;overflow-wrap:anywhere";stage.appendChild(panel)}panel.textContent="3D CITY FAILED TO START: "+String(err?.message||err)}
+  }catch(err){window.__ASPHALT_X_3D_ERROR=String(err?.stack||err);console.error("ASPHALT-X 3D initialization failed:",err);fallback.style.display="block";document.getElementById("game3d")?.remove();let panel=document.getElementById("asphalt-graphics-error");if(!panel){panel=document.createElement("div");panel.id="asphalt-graphics-error";panel.style.cssText="margin:10px;padding:10px;border:1px solid #ef1d3b;border-radius:8px;background:#160a0e;color:#ffdce2;font:12px monospace;white-space:pre-wrap;overflow-wrap:anywhere";stage.appendChild(panel)}panel.textContent="3D CITY FAILED TO START: "+String(err?.message||err);window.dispatchEvent(new CustomEvent("asphalt-graphics-error",{detail:{message:String(err?.message||err),stack:String(err?.stack||"")}}))}
 })();
