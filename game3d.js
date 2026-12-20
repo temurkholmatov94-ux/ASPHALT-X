@@ -76,7 +76,7 @@
       const parkedColor=[0xe7e9ed,0x182a43,0xb62d3d,0x777d86,0xd7b16a][index%5];
       const parked=makeCar(parkedColor,parkedStyle);
       parked.scale.setScalar(.7);
-      parked.position.set((index%2?1:-1)*10.35,.015,index%3===0?-8:8);
+      parked.position.set((index%2?1:-1)*15.1,.02,index%3===0?-8:8);
       parked.rotation.y=index%2?Math.PI:0;
       block.add(parked);
       // Double-arm LED streetlights and litter bins along both sidewalks.
@@ -571,8 +571,8 @@
         const targetHeading=Math.round(drivingHeading/(Math.PI/2))*(Math.PI/2);
         drivingHeading=THREE.MathUtils.damp(drivingHeading,targetHeading,turning?7:5.5,dt);
         const steeringNudge=steer*(drifting?2.2:7.2)*tunedStats().handling*dt;
-        playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-8,8);
-        player.position.x=THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt);
+        playerX=THREE.MathUtils.clamp(playerX+steeringNudge+driftVelocity*dt+playerImpactVX*dt,-9.1,9.1);
+        player.position.x=THREE.MathUtils.clamp(THREE.MathUtils.damp(player.position.x,playerX,drifting?7:12,dt),-9.1,9.1);
         // Point the nose into the corner while the rear swings outward.
         player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*(drifting?.3:.075),drifting?4.5:7,dt);
         player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-drivingHeading-driftAngle-steer*(drifting?.08:.035)+playerImpactYaw,drifting?4.2:6,dt);
@@ -608,7 +608,7 @@
         rivals.forEach((r,i)=>{
           const u=r.userData;
           r.position.z+=speed*dt*.55+dt*(9+i%3*3)+(u.vz||0)*dt;
-          r.position.x+=(Math.sin(now*.0005+i)*.25+(u.vx||0))*dt;
+          r.position.x=THREE.MathUtils.clamp(r.position.x+(Math.sin(now*.0005+i)*.25+(u.vx||0))*dt,-8.8,8.8);
           u.vx=(u.vx||0)*Math.exp(-2.8*dt);
           u.vz=(u.vz||0)*Math.exp(-1.9*dt);
           u.spin=(u.spin||0)*Math.exp(-3.2*dt);
@@ -616,7 +616,7 @@
           r.rotation.z=-u.spin*.35;
           if(r.position.z>18){
             r.position.z=-120-Math.random()*100;
-            r.position.x=[-5.7,0,5.7][Math.floor(Math.random()*3)];
+            r.position.x=[-5.2,0,5.2][Math.floor(Math.random()*3)];
             u.vx=0;u.vz=0;u.spin=0;r.rotation.set(0,0,0);u.hitLock=0;
           }
           // Player-vs-rival overlap: separate both cars, transfer impact momentum.
@@ -676,13 +676,13 @@
         }
         if(crashFlash>0){crashFlash=Math.max(0,crashFlash-dt);redLight.intensity=38+crashFlash*22;}
 
-        const cameraBehind=10.2,cameraAhead=8;
+        const cameraBehind=8.8,cameraAhead=6.2;
         camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.14-Math.sin(drivingHeading)*cameraBehind,3.8,dt);
         camera.position.z=THREE.MathUtils.damp(camera.position.z,4+Math.cos(drivingHeading)*cameraBehind,3.8,dt);
         camera.position.y=THREE.MathUtils.damp(camera.position.y,5.15+(drifting?.28:0),3.4,dt);
         camera.lookAt(player.position.x*.16+Math.sin(drivingHeading)*cameraAhead,1.0,4-Math.cos(drivingHeading)*cameraAhead);
         redLight.intensity=nitro?30:18;camera.fov=THREE.MathUtils.damp(camera.fov,nitro?78:70,3,dt);camera.updateProjectionMatrix();
-        camera.position.z=THREE.MathUtils.damp(camera.position.z,4+Math.cos(drivingHeading)*(nitro?11.2:10.2),3,dt);
+        
         audioUpdate();
         window.asphaltXMultiplayer?.sendState({x:playerX,speed,steer,drifting});
       }else{
