@@ -110,7 +110,7 @@
       const district=new THREE.Group();district.position.z=row*160;eastGridScenery.add(district);
       for(let i=0;i<12;i++)makeCityBlock(i+row*5+20,8-i*42,district,Math.PI/2,'x');
     }
-    eastGridScenery.visible=true;
+    eastGridScenery.visible=false;
     // Repeating east-west avenues plus north-south connectors form a real street grid.
     const crossRoads=new THREE.Group();scene.add(crossRoads);
     for(const row of [-1,0,1])for(let seg=-1;seg<=1;seg++){
@@ -152,7 +152,7 @@
       }
       eastJunctions.add(junction);
     }
-    crossRoads.visible=true;eastJunctions.visible=true;
+    crossRoads.visible=true;eastJunctions.visible=false;
     const intersectionGroup=new THREE.Group();scene.add(intersectionGroup);
     for(let z=-12;z>-500;z-=108){
       // Connected perpendicular streets at each downtown junction.
@@ -591,8 +591,8 @@
           finish?.classList.remove("hidden");
         }
         // Keep every avenue and district visible together as one connected city grid.
-        scenery.visible=true;crossScenery.visible=true;eastGridScenery.visible=true;
-        crossRoads.visible=true;eastJunctions.visible=true;intersectionGroup.visible=true;dashGroup.visible=true;
+        scenery.visible=true;crossScenery.visible=true;eastGridScenery.visible=false;
+        crossRoads.visible=true;eastJunctions.visible=false;intersectionGroup.visible=true;dashGroup.visible=true;
         dashGroup.children.forEach(d=>{d.position.x+=worldX;d.position.z+=worldZ;if(d.position.z>12)d.position.z-=480;if(d.position.x>240)d.position.x=-240;if(d.position.x< -240)d.position.x=240});
         scenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.z>24)o.position.z-=576;if(o.position.x>260)o.position.x=-260;if(o.position.x< -260)o.position.x=260});
         crossScenery.children.forEach(o=>{o.position.x+=worldX;o.position.z+=worldZ;if(o.position.x>24)o.position.x-=576;if(o.position.x< -24)o.position.x+=576;if(o.position.z>260)o.position.z=-260;if(o.position.z< -260)o.position.z=260});
