@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import path from 'node:path';
+const cwd=fileURLToPath(new URL('../',import.meta.url));
+let now=1000;Object.defineProperty(globalThis,'performance',{value:{now:()=>now}});
+class El{
+  constructor(id){this.id=id;this.style={};this.dataset={};this.tagName='DIV';this.clientWidth=393;this.clientHeight=510;this.listeners={};this.value='';this.hidden=false;const set=new Set();this.classList={add:(...x)=>x.forEach(v=>set.add(v)),remove:(...x)=>x.forEach(v=>set.delete(v)),contains:x=>set.has(x),toggle:(x,on)=>on?set.add(x):set.delete(x)};}
+  addEventListener(n,f){(this.listeners[n]??=[]).push(f);}emit(n,props={}){const e={target:this,preventDefault(){},pointerId:1,...props};for(const f of this.listeners[n]||[])f(e);}
+  setAttribute(){}insertBefore(){}appendChild(){}remove(){}setPointerCapture(){}closest(){return true;}
+}
+const ids=new Map(),get=id=>{if(!ids.has(id))ids.set(id,new El(id));return ids.get(id);};
+const stage=get('stage');stage.parentElement=new El('parent');const win=new El('window');
+globalThis.document={querySelector:s=>stage,querySelectorAll:()=>[],getElementById:get,makeElement:()=>new El('canvas'),createElement:()=>new El('el'),addEventListener(){},hidden:false};
+globalThis.window=win;globalThis.window.devicePixelRatio=2;globalThis.window.dispatchEvent=()=>{};globalThis.innerWidth=393;
+globalThis.matchMedia=()=>({matches:true});globalThis.ResizeObserver=class{observe(){}};globalThis.IntersectionObserver=class{observe(){}};
+let frame;globalThis.requestAnimationFrame=f=>{frame=f;};globalThis.CustomEvent=class{};
+get('track-select').value='sunset';get('car-select').value='apex';
+for(const id of ['pause-layer','finish-layer'])get(id).classList.add('hidden');
+let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href)).replace("'./city.mjs'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href));
+await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+for(let i=0;i<20&&!win.ASPHALT_X_3D?.diagnostics;i++)await new Promise(r=>setTimeout(r,5));
+assert.equal(stage.dataset.graphics,'3d',win.__ASPHALT_X_3D_ERROR);
+const d=()=>win.ASPHALT_X_3D.diagnostics(),tick=(n=1)=>{for(let i=0;i<n;i++){now+=1000/60;frame(now);}};
+get('start-btn').emit('click');tick(1);assert(d().active);
+get('right-btn').emit('pointerdown');tick(40);assert(d().steering.every(x=>x<-.1));assert.equal(d().heading,0);
+get('gas-btn').emit('pointerdown',{pointerId:2});tick(60);assert(d().heading>.5);assert(d().wheelRoll.every(x=>x<0));assert(d().speed>0);assert(+get('speed').textContent>0);
+get('right-btn').emit('pointerup');tick(30);assert(d().steering.every(x=>Math.abs(x)<.01));
+get('gas-btn').emit('pointercancel',{pointerId:2});tick(15);
+get('pause-btn').emit('click');const paused=d();tick(60);assert(d().paused);assert.equal(d().distance,paused.distance);
+get('resume-btn').emit('click');assert(d().active);
+get('gas-btn').emit('pointerdown');for(let i=0;i<1000&&d().collisionCount===0;i++)tick();
+assert(d().collisionCount>0);console.log('impact',d());
+get('gas-btn').emit('lostpointercapture');get('brake-btn').emit('pointerdown');tick(80);
+assert(d().speed< -3);get('brake-btn').emit('pointerup');
+get('restart-btn').emit('click');tick();assert.equal(d().distance,0);assert.equal(d().collisionCount,0);assert.equal(d().heading,0);
+get('gas-btn').emit('pointerdown');tick(60);get('nitro-btn').emit('pointerdown',{pointerId:2});tick(60);assert(d().nitro<100);get('nitro-btn').emit('pointerup',{pointerId:2});get('gas-btn').emit('pointerup');
+console.log('integration passed',d());assert(d().drawCalls<400);assert(d().effects<=80);
+// Test all six playable cars retain independent front steering pivots.
+for(const style of ['vortex','pulse','apex','venom','phantom','titan']) {get('restart-btn').emit('click');get('car-select').emit('change',{target:{value:style}});get('restart-btn').emit('click');get('left-btn').emit('pointerdown');tick(30);assert(d().steering.length===2&&d().steering.every(x=>x>.1),style);get('left-btn').emit('pointerup');}
+console.log('All six car rigs passed');

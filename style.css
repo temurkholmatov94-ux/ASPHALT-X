@@ -401,3 +401,17 @@ body{background:#050507}
  .showroom-visual{min-height:220px}
  #garage-preview{min-height:220px}
 }
+
+/* Responsive race controls: all controls remain visible on touch phones,
+   including landscape; pause is accessible without a keyboard. */
+.race-pause{position:absolute;z-index:4;right:14px;top:114px;width:40px;height:40px;border:1px solid #ffffff70;border-radius:9px;background:#151b26d9;color:#fff;font-weight:800;cursor:pointer}
+.race-pause[hidden]{display:none}
+#drift-btn{font-size:9px;letter-spacing:.4px}
+#start-btn:disabled{opacity:.55;cursor:wait}
+@media(pointer:coarse),(max-width:650px){
+ .touch-controls{display:flex;left:0;right:0;bottom:15px;padding:0 8px;gap:5px;justify-content:center;pointer-events:none;z-index:3}
+ .touch-controls button,.touch-controls .pedal-btn,.touch-controls #nitro-btn{display:flex;align-items:center;justify-content:center;pointer-events:auto;flex:1 1 44px;min-width:35px;max-width:68px;width:auto;height:50px;margin:0!important;touch-action:none;user-select:none}
+ .touch-controls #drift-btn{font-size:8px}
+ .controls-hint{display:none}
+ .race-pause{right:12px;top:122px}
+}

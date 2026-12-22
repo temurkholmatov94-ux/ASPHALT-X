@@ -79,7 +79,7 @@ async function connectRoom(code) {
   candidate
     .on("presence", { event: "sync" }, renderRoster)
     .on("broadcast", { event: "race-state" }, ({ payload }) => {
-      if (!payload || payload.playerId === playerId) return;
+      if (channel !== candidate || !joined || !payload || payload.version !== 2 || payload.playerId === playerId) return;
       window.ASPHALT_X_3D?.updateRemote?.(payload);
     });
   candidate.subscribe(async (state, error) => {
@@ -135,7 +135,7 @@ window.asphaltXMultiplayer = {
       type: "broadcast",
       event: "race-state",
       payload: { ...state, playerId, name: driverName(), sentAt: Date.now() }
-    });
+    }).catch(error => console.warn("Race-state broadcast failed", error));
   }
 };
 window.addEventListener("pagehide", () => { if (channel) supabase.removeChannel(channel); });

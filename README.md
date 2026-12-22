@@ -1,59 +1,72 @@
 # ASPHALT-X
 
-An original arcade racing game project. The current release is a lightweight browser-playable **2.5D arcade prototype** built with HTML Canvas, CSS, and vanilla JavaScript.
+Original browser arcade driving game, with a real-time Three.js city and a lightweight
+Canvas fallback if the 3D renderer cannot start.
 
-## Play online
-
-https://temurkholmatov94-ux.github.io/ASPHALT-X/
-
-If the page was just deployed, allow a minute for GitHub Pages to publish it, then refresh.
-
-## Current prototype features
-
-- Start screen and race restart
-- Perspective-style road and scrolling scenery
-- Player car with steering and acceleration
-- Nitro boost with a recharge meter
-- Traffic vehicles and collision slowdown
-- Speed and gear HUD
-- Three-lap distance-based race and finish screen
-- Keyboard and touch controls
-- Pause and resume
+**Play:** https://temurkholmatov94-ux.github.io/ASPHALT-X/
 
 ## Controls
 
-| Action | Keyboard | Touch |
+| Action | Keyboard | Phone |
 |---|---|---|
-| Accelerate | Up arrow / W | — |
-| Brake | Down arrow / S | — |
-| Steer | Left / Right arrows or A / D | Left / right buttons |
-| Nitro | Space / Left Shift | N₂O button |
-| Pause / resume | P | — |
+| Accelerate | Up / W | GAS |
+| Brake / hold to reverse | Down / S | BRAKE |
+| Steer | Left / Right or A / D | Left / Right |
+| Drift | X / C with steering | DRIFT + steering |
+| Nitro | Space / Shift with throttle | N₂O + GAS |
+| Pause / resume | P | Pause / RESUME |
 
-## Run locally
+Select a car and tune it before starting. Three distance stages complete a city drive;
+the traffic is ambient traffic, not ranked race opponents. Selecting a location changes
+the lighting palette, not the city layout. Online rooms use the v2 world-position protocol;
+they are a preview, not authoritative multiplayer racing.
 
-No build step or package installation is required.
+## Architecture
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser.
+- `physics.mjs`: 120 Hz fixed-step arcade bicycle steering, signed velocity,
+  limited nitro, drift, oriented footprints, swept motion and spatial broadphase.
+- `city.mjs`: coherent bounded street grid, with matching rendered solid obstacles
+  and collision geometry.
+- `game3d.js`: 3D city, rigged cars, garage, UI, audio and touch input. Race cars use
+  built-in rigged models so steering is guaranteed; optional imported GLBs are
+  showroom-only and do not block game startup. City geometry is instanced.
+- `game.js`: separate 2D fallback, disabled while the 3D renderer is active.
+- `multiplayer.js`: optional Supabase room presence and world-position broadcasts.
 
-For local development, you can also serve the folder with any static HTTP server.
+## Run and test
 
-## Tech stack
+Serve the repository via HTTP (ES modules require it):
+```sh
+python -m http.server 8000
+```
+Open http://localhost:8000. The live game loads Three.js 0.160.0 from a CDN.
 
-- HTML5 Canvas
-- CSS
-- Vanilla JavaScript
-- GitHub Pages + GitHub Actions
+With Node.js 20 or newer:
+```sh
+npm ci
+npm run check
+npm test
+```
+The physics tests cover acceleration, both steering directions, reverse, high-speed
+collision, traffic and all four city boundaries, nitro and frame-rate invariance.
+The scene regression uses real Three.js objects and a counting renderer (not WebGL)
+to exercise the actual game loop and mobile pointer event logic. Deployments run both
+test suites before publishing static files.
 
-## Roadmap
+Optional full-browser smoke test (Python Playwright installed, with Chromium available):
 
-1. Improve driving feel, collision feedback, and responsive HUD.
-2. Add selectable cars and track themes.
-3. Add opponent racing logic, checkpoints, and lap timing.
-4. Add original sound effects and visual effects.
-5. Profile and optimize before considering 3D engine migration.
+```sh
+python tests/browser_smoke.py
+# Or set CHROMIUM_PATH to a compatible browser executable.
+```
+It tests a mobile-sized WebGL session with simultaneous touch inputs, collisions,
+reverse, pause, and the 2D fallback. External network dependencies are isolated in
+this test, so online rooms and remote GLBs require separate live checks.
 
-## Project scope and originality
+For browser debugging: `window.ASPHALT_X_3D.diagnostics()` returns a read-only snapshot
+including speed, position, front steering angles, wheel rotation, collisions and
+renderer statistics. Actual FPS depends on hardware and should be measured on-device.
 
-ASPHALT-X is an independent project. It uses original project branding and code. Any future vehicle models, music, sound effects, fonts, and other assets must be original or appropriately licensed. It is not affiliated with or endorsed by any other racing-game publisher.
+## Scope and originality
+ASPHALT-X is an independent project. Keep vehicle assets, music, branding and
+environments original or appropriately licensed.

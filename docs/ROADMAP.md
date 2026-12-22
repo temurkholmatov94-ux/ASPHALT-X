@@ -42,3 +42,13 @@
 - Cloud saves and leaderboards
 
 **Milestone rule:** each phase should produce a tested, playable build before the next phase expands scope.
+
+## Browser prototype — driving stability
+- [x] Fixed-step driving model, continuous turns, front steering and wheel roll
+- [x] Solid world geometry, vehicle footprints, swept collision, impact feedback
+- [x] Reverse, bounded nitro, pause, restart and independent touch inputs
+- [x] Instanced city scenery and limited effects; hidden fallback no longer simulates
+- [x] Automated physics and scene-level regressions, required before deployment
+- [ ] Profile GPU/FPS on physical Android devices
+- [ ] Verify separate axle/wheel rigging for imported vehicle assets in race mode
+- [ ] Checkpoint-based timed circuits and ranked online racing

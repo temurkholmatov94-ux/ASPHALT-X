@@ -23,6 +23,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Regression tests
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+          npm test
+      - name: Prepare static game
+        run: |
+          mkdir -p _site
+          cp index.html style.css game.js game3d.js multiplayer.js city.mjs physics.mjs _site/
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -30,7 +39,7 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

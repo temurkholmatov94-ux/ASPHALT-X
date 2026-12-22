@@ -26,3 +26,7 @@ Thumbs.db
 *.exe
 
 # Keep project source, Config, Content, Plugins, and *.uproject under version control.
+
+# Browser regression dependencies and static deploy output
+node_modules/
+_site/
