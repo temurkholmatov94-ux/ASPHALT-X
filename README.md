@@ -39,7 +39,7 @@ Serve the repository via HTTP (ES modules require it):
 ```sh
 python -m http.server 8000
 ```
-Open http://localhost:8000. The live game loads Three.js 0.160.0 from a CDN.
+Open http://localhost:8000. The live game serves the pinned Three.js 0.160.0 module directly from GitHub Pages, with CDN fallbacks. Run npm ci for local development.
 
 With Node.js 20 or newer:
 ```sh
@@ -70,3 +70,5 @@ renderer statistics. Actual FPS depends on hardware and should be measured on-de
 ## Scope and originality
 ASPHALT-X is an independent project. Keep vehicle assets, music, branding and
 environments original or appropriately licensed.
+
+On phones, open **Game console / Diagnostics** beneath the race screen and tap **COPY REPORT**. Reports are copied locally and never transmitted automatically. A 15-second startup watchdog enables compatibility mode if the 3D renderer hangs.

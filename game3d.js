@@ -5,7 +5,15 @@ import {cityLayout} from './city.mjs';
   const stage=document.querySelector(".stage"),fallback=document.getElementById("game");
   if(!stage||!fallback)return;
   try{
-    let THREE;try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");}catch(primaryImportError){console.warn("[ASPHALT-X] jsDelivr Three.js failed; trying unpkg.",primaryImportError);THREE=await import("https://unpkg.com/three@0.160.0/build/three.module.js");}
+    const diagnostics=window.ASPHALT_X_DIAGNOSTICS;
+    let THREE;
+    try { THREE=await import("./node_modules/three/build/three.module.js"); }
+    catch(localError){
+      diagnostics?.record("Local engine load failed",localError);
+      try { THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"); }
+      catch(primaryError){diagnostics?.record("CDN load failed",primaryError);THREE=await import("https://unpkg.com/three@0.160.0/build/three.module.js");}
+    }
+    if(stage.dataset.graphics==="2d")return; // Watchdog already selected compatibility mode.
     // External showroom assets never block the playable city.
     let gltfLoader=null;
     const mobile=matchMedia("(pointer: coarse)").matches || innerWidth<700;
@@ -308,7 +316,7 @@ import {cityLayout} from './city.mjs';
     let gltfRequested=false;
     function requestShowroomAssets(){
       if(gltfRequested||!previewVisible)return;gltfRequested=true;
-      import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js")
+      import("./node_modules/three/examples/jsm/loaders/GLTFLoader.js")
         .then(module=>{gltfLoader=new module.GLTFLoader();updateGaragePreview();})
         .catch(error=>console.warn("Optional showroom models unavailable",error));
     }
@@ -575,6 +583,7 @@ import {cityLayout} from './city.mjs';
     new IntersectionObserver(entries=>{stageVisible=entries[0].isIntersecting;}).observe(stage);
     let frames=0,frameTime=0,lastFrameStats=performance.now(),lastStats={fps:0,drawCalls:0,triangles:0};
     function animate(now){
+      if(stage.dataset.graphics!=="3d")return;
       requestAnimationFrame(animate);
       const realDt=Math.max(0,(now-last)/1000),dt=Math.min(.1,realDt);last=now;
       if(document.hidden)return;
@@ -588,7 +597,7 @@ import {cityLayout} from './city.mjs';
         }
       }
       for(const [id,car] of remoteCars)if(now-car.userData.seen>15000){scene.remove(car);car.userData.paint.dispose();remoteCars.delete(id);}
-      hudTimer+=dt;if(hudTimer>.075){hudTimer=0;if(active)updateHud();audioUpdate();}
+      hudTimer+=dt;if(hudTimer>.075){hudTimer=0;if(active)updateHud();try{audioUpdate();}catch(error){diagnostics?.record("Audio error",error);engineCtx?.close?.().catch(()=>{});engineCtx=null;}}
       if(active)window.asphaltXMultiplayer?.sendState({version:2,x:body.x,z:body.z,heading:body.heading,speed,steer,drifting});
       if(stageVisible||active){
         renderer.render(scene,camera);
@@ -604,6 +613,17 @@ import {cityLayout} from './city.mjs';
     stage.classList.add("has-3d");stage.dataset.graphics="3d";$("start-btn").disabled=false;
     // Read-only diagnostics for regression tests and mobile debugging.
     window.ASPHALT_X_3D.diagnostics=()=>({active,paused,finished,x:body.x,z:body.z,heading:body.heading,speed:body.speed*3.6,nitro:body.nitro,distance:body.distance,collisionCount,steering:player.userData.steeringWheels.map(w=>w.rotation.y),wheelRoll:player.userData.wheels.map(w=>w.rotation.x),colliders:city.colliders.size,effects:effects.length,...lastStats});
+    renderer.domElement.addEventListener("webglcontextlost",event=>{
+      event.preventDefault();
+      active=false;clearInput();engineCtx?.close?.().catch(()=>{});engineCtx=null;
+      diagnostics?.fallback("WebGL graphics context lost. Reload to retry 3D.");
+    });
+    diagnostics?.mark("3D ready");
     requestAnimationFrame(animate);
-  }catch(err){window.__ASPHALT_X_3D_ERROR=String(err?.stack||err);console.error("ASPHALT-X 3D initialization failed:",err);fallback.style.display="block";stage.classList.remove("has-3d");stage.dataset.graphics="2d";window.ASPHALT_X_FALLBACK?.enable();document.getElementById("game3d")?.remove();let panel=document.getElementById("asphalt-graphics-error");if(!panel){panel=document.createElement("div");panel.id="asphalt-graphics-error";panel.style.cssText="margin:10px;padding:10px;border:1px solid #ef1d3b;border-radius:8px;background:#160a0e;color:#ffdce2;font:12px monospace;white-space:pre-wrap;overflow-wrap:anywhere";stage.appendChild(panel)}panel.textContent="3D CITY FAILED TO START: "+String(err?.message||err);panel.style.cssText+=";position:relative;z-index:9999;display:block;max-height:180px;overflow:auto";stage.parentElement.insertBefore(panel,stage);window.dispatchEvent(new CustomEvent("asphalt-graphics-error",{detail:{message:String(err?.message||err),stack:String(err?.stack||"")}}))}
+  }catch(err){
+    window.__ASPHALT_X_3D_ERROR=String(err?.stack||err);
+    console.error("ASPHALT-X 3D initialization failed:",err);
+    if(window.ASPHALT_X_DIAGNOSTICS)window.ASPHALT_X_DIAGNOSTICS.fallback(err);
+    else window.ASPHALT_X_FALLBACK?.enable();
+  }
 })();

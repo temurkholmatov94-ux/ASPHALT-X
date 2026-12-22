@@ -31,7 +31,12 @@ jobs:
       - name: Prepare static game
         run: |
           mkdir -p _site
-          cp index.html style.css game.js game3d.js multiplayer.js city.mjs physics.mjs _site/
+          cp index.html style.css game.js game3d.js game-diagnostics.js multiplayer.js city.mjs physics.mjs _site/
+          mkdir -p _site/node_modules/three/build _site/node_modules/three/examples/jsm/loaders _site/node_modules/three/examples/jsm/utils
+          cp node_modules/three/build/three.module.js _site/node_modules/three/build/
+          cp node_modules/three/examples/jsm/loaders/GLTFLoader.js _site/node_modules/three/examples/jsm/loaders/
+          cp node_modules/three/examples/jsm/utils/BufferGeometryUtils.js _site/node_modules/three/examples/jsm/utils/
+          cp node_modules/three/LICENSE _site/node_modules/three/
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

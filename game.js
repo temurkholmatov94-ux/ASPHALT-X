@@ -5,7 +5,14 @@
   const $ = id => document.getElementById(id);
   const ui = {speed:$("speed"),gear:$("gear"),nitro:$("nitro-fill"),nitroPct:$("nitro-pct"),message:$("message"),pause:$("pause-layer"),finish:$("finish-layer"),position:$("position"),lap:$("lap")};
   let enabled=false;
-  window.ASPHALT_X_FALLBACK={enable(){enabled=true;document.getElementById("start-btn").disabled=false;resize();draw();}};
+  window.ASPHALT_X_FALLBACK={enable(){
+    if(enabled)return;enabled=true;
+    const stage=document.querySelector(".stage");
+    stage.classList.remove("has-3d");stage.dataset.graphics="2d";
+    document.getElementById("game3d")?.remove();canvas.style.display="block";
+    ui.message.classList.remove("hidden");ui.pause.classList.add("hidden");ui.finish.classList.add("hidden");
+    $("pause-btn").hidden=true;$("start-btn").disabled=false;resize();draw();
+  },diagnostics(){return {enabled,state,speed,nitro,distance,lap};}};
   let W=960,H=540,dpr=1,last=0,raf=0;
   const keys = Object.create(null);
   let state="menu",playerX=0,speed=0,nitro=100,distance=0,lap=1,roadCurve=0,shake=0,traffic=[],particles=[],score=0,spawn=0,driftAngle=0,driftPoints=0,skidMarks=[];

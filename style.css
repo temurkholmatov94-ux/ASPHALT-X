@@ -415,3 +415,13 @@ body{background:#050507}
  .controls-hint{display:none}
  .race-pause{right:12px;top:122px}
 }
+
+/* Built-in phone diagnostics: selectable and copyable even without DevTools. */
+.game-console{margin:12px 0 0;border:1px solid #672335;border-radius:8px;background:#100d14;color:#f4edf0;padding:12px}
+.game-console summary{cursor:pointer;font-size:13px;font-weight:700;line-height:1.55}
+#diagnostic-status{font-size:11px;font-weight:500;color:#c8b3be;margin-left:6px;overflow-wrap:anywhere}
+.game-console p{font-size:12px;line-height:1.5}
+#diagnostic-report{width:100%;box-sizing:border-box;border:1px solid #613745;border-radius:5px;background:#09090c;color:#e7d9e0;padding:8px;font:12px/1.4 monospace;resize:vertical;user-select:text}
+.diagnostic-actions{display:flex;gap:8px;flex-wrap:wrap}
+.diagnostic-actions button{cursor:pointer;padding:10px 13px;background:#a51f3c;border:1px solid #c64962;border-radius:4px;color:white;font-size:11px;font-weight:700}
+#diagnostic-feedback{color:#c0f4d6}

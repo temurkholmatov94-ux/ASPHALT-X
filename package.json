@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check game.js && node --check game3d.js && node --check multiplayer.js && node --check city.mjs && node --check physics.mjs"
+    "check": "node --check game-diagnostics.js && node --check game.js && node --check game3d.js && node --check multiplayer.js && node --check city.mjs && node --check physics.mjs"
   },
   "devDependencies": {
     "three": "0.160.0"

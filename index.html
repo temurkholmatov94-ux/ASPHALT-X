@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="style.css?v=driving2">
+  <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+  <link rel="stylesheet" href="style.css?v=diagnostics1">
 </head>
 <body>
   <div class="site-wrap">
@@ -109,13 +109,21 @@
           <button id="pause-btn" class="race-pause" aria-label="Pause game" hidden>Ⅱ</button><div class="controls-hint"><span>←</span><span>STEER</span><span>→</span><i></i><span>X</span><span>DRIFT</span><i></i><span>SPACE</span><span>NITRO</span><i></i><span>P</span><span>PAUSE</span></div>
           <div class="touch-controls"><button id="left-btn" aria-label="Steer left">‹</button><button id="brake-btn" class="pedal-btn" aria-label="Brake">BRAKE</button><button id="gas-btn" class="pedal-btn" aria-label="Accelerate">GAS</button><button id="nitro-btn" aria-label="Nitro">N₂O</button><button id="drift-btn" aria-label="Handbrake drift">DRIFT</button><button id="right-btn" aria-label="Steer right">›</button></div>
         </section>
+        <details id="game-console" class="game-console">
+          <summary>Game console / Diagnostics <span id="diagnostic-status" role="status">Loading game</span></summary>
+          <p>If the game fails, copy this report and send it in the chat. No screenshot needed.</p>
+          <textarea id="diagnostic-report" readonly aria-label="Game diagnostic report" rows="9"></textarea>
+          <div class="diagnostic-actions"><button id="diagnostic-copy" type="button">COPY REPORT</button><button id="diagnostic-refresh" type="button">REFRESH REPORT</button></div>
+          <p id="diagnostic-feedback" role="status"></p>
+        </details>
       </section>
     </main>
     <footer class="site-footer" id="about"><div class="footer-brand"><span class="brand-mark">X</span><div><b>ASPHALT-X</b><small>BUILT FOR RACERS. MADE TO WIN.</small></div></div><div class="footer-links"><a href="#garage">GARAGE</a><a href="#tracks">TRACKS</a><a href="#technology">TECHNOLOGY</a><a href="#race">PLAY NOW</a></div><div class="footer-copy">AN ORIGINAL RACING PROJECT<br>© 2026 ASPHALT-X. ALL RIGHTS RESERVED.</div></footer>
   </div>
   <nav class="mobile-dock" aria-label="Quick navigation"><a href="#home"><b>⌂</b>HOME</a><a href="#garage"><b>◇</b>GARAGE</a><a href="#tracks"><b>⌁</b>TRACKS</a><a href="#multiplayer"><b>♧</b>RACE ONLINE</a><a href="#about"><b>ⓘ</b>ABOUT</a></nav>
-  <script src="game.js?v=driving2"></script>
-  <script type="module" src="game3d.js?v=driving2" onerror="window.ASPHALT_X_FALLBACK?.enable()"></script>
+  <script src="game-diagnostics.js?v=diagnostics1"></script>
+  <script src="game.js?v=diagnostics1"></script>
+  <script type="module" src="game3d.js?v=diagnostics1" onerror="window.ASPHALT_X_DIAGNOSTICS?.fallback('Unable to load the 3D game module')"></script>
   <script type="module" src="multiplayer.js"></script>
   <script>
     document.getElementById('menu-toggle').addEventListener('click',function(){document.querySelector('.site-header').classList.toggle('menu-open')});
