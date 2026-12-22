@@ -17,8 +17,7 @@ Canvas fallback if the 3D renderer cannot start.
 | Pause / resume | P | Pause / RESUME |
 
 Select a car and tune it before starting. Three distance stages complete a city drive;
-the traffic is ambient traffic, not ranked race opponents. Selecting a location changes
-the lighting palette, not the city layout. Online rooms use the v2 world-position protocol;
+the traffic is ambient traffic, not ranked race opponents. The city includes 16 blocks across five district types (downtown, residential, industrial, parks and plaza). A live map shows your position, heading and nearby traffic. Selecting Golden Hour, Neon Night or Sunlit City changes the sky and lighting, not the layout. Online rooms use the v2 world-position protocol;
 they are a preview, not authoritative multiplayer racing.
 
 ## Architecture
@@ -30,11 +29,9 @@ they are a preview, not authoritative multiplayer racing.
   A visual spring/damper models chassis pitch, roll and heave without lifting the
   wheel contact points. This is an arcade handling model, not a full tyre, gearbox
   or multi-body suspension simulation.
-- `city.mjs`: coherent bounded street grid, with matching rendered solid obstacles
-  and collision geometry.
+- `city.mjs`: varied original city districts, crosswalks, lane markings, landscaping, signal poles, signs and skyline; collision footprints are generated from solid visual geometry.
 - `game3d.js`: 3D city, rigged cars, garage, UI, audio and touch input. Race cars use
-  built-in rigged models so steering is guaranteed; optional imported GLBs are
-  showroom-only and do not block game startup. City geometry is instanced.
+  six original lofted body styles, individually modelled wheel arches, glass cabins, LED signatures, forged wheel designs and separate steering/rolling pivots. The garage defaults to the actual playable model; existing optional imported GLBs are selectable reference-only previews. City geometry is instanced, and static car meshes are batched by material. Sky, reflections and asphalt grain are generated locally.
 - `game.js`: separate 2D fallback, disabled while the 3D renderer is active.
 - `multiplayer.js`: optional Supabase room presence and world-position broadcasts.
 
@@ -55,7 +52,7 @@ npm test
 The physics tests cover acceleration, both steering directions, reverse, high-speed
 collision, traffic and all four city boundaries, nitro and frame-rate invariance,
 top speed, reverse delay, grip allocation, drift recovery, wheel paths,
-suspension response and deterministic mixed-input stress testing.
+suspension response and deterministic mixed-input stress testing. Design tests check six distinct geometries, steering envelopes, tuned collision bounds and exact city solid-footprint correspondence.
 The scene regression uses real Three.js objects and a counting renderer (not WebGL)
 to exercise the actual game loop and mobile pointer event logic. Deployments run both
 test suites before publishing static files.

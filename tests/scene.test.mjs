@@ -17,7 +17,7 @@ globalThis.matchMedia=()=>({matches:true});globalThis.ResizeObserver=class{obser
 let frame;globalThis.requestAnimationFrame=f=>{frame=f;};globalThis.CustomEvent=class{};
 get('track-select').value='sunset';get('car-select').value='apex';
 for(const id of ['pause-layer','finish-layer'])get(id).classList.add('hidden');
-let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs?v=physics3'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href+'?v=physics3')).replace("'./city.mjs?v=physics3'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href+'?v=physics3'));
+let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs?v=physics3'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href+'?v=physics3')).replace("'./city.mjs?v=city4'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href+'?v=city4'));
 await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 for(let i=0;i<20&&!win.ASPHALT_X_3D?.diagnostics;i++)await new Promise(r=>setTimeout(r,5));
 assert.equal(stage.dataset.graphics,'3d',win.__ASPHALT_X_3D_ERROR);

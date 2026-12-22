@@ -10,6 +10,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':393,'height':850},device_scale_factor=2,is_mobile=True,has_touch=True)
     errors=[]
     page.on('pageerror',lambda err:errors.append(str(err)))
+    page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' and ('Shader' in msg.text or 'THREE' in msg.text) else None)
     def route(r):
         if 'three.module.js' in r.request.url: r.fulfill(path=str(three_path),content_type='application/javascript')
         elif r.request.url.startswith('http://127.0.0.1:8765'):
@@ -30,6 +31,8 @@ with sync_playwright() as pw:
     page.locator('#start-btn').click()
     diag=lambda:page.evaluate('window.ASPHALT_X_3D.diagnostics()')
     print('start',diag(),flush=True)
+    assert diag()['design']=='apex' and diag()['districts']==16 and diag()['cityObjects']>5000
+    assert page.locator('#city-minimap').is_visible(), 'Navigation map is not visible'
     for id in ['left-btn','right-btn','gas-btn','brake-btn','nitro-btn','drift-btn','pause-btn']:
         assert page.locator('#'+id).is_visible(),id
     # Actual browser multitouch through Chromium's CDP, with a stationary steering check.

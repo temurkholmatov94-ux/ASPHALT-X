@@ -425,3 +425,13 @@ body{background:#050507}
 .diagnostic-actions{display:flex;gap:8px;flex-wrap:wrap}
 .diagnostic-actions button{cursor:pointer;padding:10px 13px;background:#a51f3c;border:1px solid #c64962;border-radius:4px;color:white;font-size:11px;font-weight:700}
 #diagnostic-feedback{color:#c0f4d6}
+
+/* Playable garage view and navigation map. */
+.showroom-mode{margin-top:17px;display:grid;gap:6px;font-size:10px;font-weight:800;letter-spacing:1px;color:#d9bcc3}
+.showroom-mode select{width:100%;max-width:290px;background:#141018;border:1px solid #743247;border-radius:5px;padding:10px;color:#f8e8ed;font-size:12px;letter-spacing:0}
+.showroom-hint{font-size:11px!important;line-height:1.5;letter-spacing:0!important}
+.city-minimap{display:none;position:absolute;z-index:3;left:16px;top:128px;width:114px;padding:6px;background:#0d1520d9;border:1px solid #a4b7c644;border-radius:8px;box-shadow:0 4px 14px #0006;pointer-events:none}
+.stage[data-graphics="3d"] .city-minimap:not([hidden]){display:grid;gap:4px}
+.city-minimap canvas{width:100%;height:auto;aspect-ratio:1}
+.city-minimap span{font-size:9px;font-weight:800;letter-spacing:.4px;text-align:center;color:#dbe6f0;white-space:nowrap}
+@media(pointer:coarse),(max-width:650px){.city-minimap{left:10px;top:117px;width:78px;padding:4px;border-radius:5px}.city-minimap span{font-size:7px;letter-spacing:0}}
