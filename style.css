@@ -230,7 +230,7 @@ body{background:#050507}
 .btn-primary{background:linear-gradient(100deg,#f21d3b,#b20f2d);box-shadow:0 0 22px #f21d3b55}
 .btn-ghost{border:1px solid #716168;background:#101014}
 .hero-note{margin-top:26px}
-.hero-art{min-height:340px;position:relative;background-image:linear-gradient(90deg,#08080a 0%,#08080a00 22%,#08080a00 80%,#08080a22),url("https://likeapic.com/files/5918/red-toyota-supra-gr-in-night-garage_5120x2880_likeapic.com.jpg");background-size:cover;background-position:center 54%;border-radius:2px;filter:saturate(1.12)}
+.hero-art{min-height:340px;position:relative;background-image:linear-gradient(90deg,#08080a 0%,#08080a00 22%,#08080a00 80%,#08080a22),url("assets/cars/vortex.jpg");background-size:cover;background-position:center 54%;border-radius:2px;filter:saturate(1.12)}
 .hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08080a 0%,transparent 24%,transparent 80%,#08080a44),linear-gradient(90deg,#08080a55,transparent 35%);pointer-events:none}
 .hero-word,.hero-glow,.hero-orbit,.art-caption{display:none}
 .hero-bottomline{bottom:17px;font-size:7px}
@@ -242,7 +242,7 @@ body{background:#050507}
 .category-tile small{position:relative;z-index:1;font-size:8px}
 .category-tile i{z-index:1;bottom:12px;right:12px}
 .cat-super{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://darleypeliculas.com.br/assets/gallery-6-nUSTZNnd.jpg")}
-.cat-drift{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://www.xtrafondos.com/wallpapers/porsche-rojo-5185.jpg")}
+.cat-drift{background-image:linear-gradient(0deg,#050507d9,#05050712),url("assets/cars/phantom.jpg")}
 .cat-track{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://www.hdcarwallpapers.com/download/mso_mclaren_765lt_spider_8k-2560x1440.jpg")}
 .cat-night{background-image:linear-gradient(0deg,#050507d9,#05050712),url("https://thearsenale.com/cdn/shop/articles/ryft-upgrades-the-ferrari-sf90-competition-coupe-555630.jpg?v=1704596434")}
 .section-block{padding:36px clamp(14px,2vw,26px) 50px}
@@ -254,10 +254,10 @@ body{background:#050507}
 .car-card{height:220px;min-height:220px;padding:0;border:1px solid #3b3438;border-radius:7px;clip-path:none;background:#111;overflow:hidden}
 .car-card:before{inset:0;height:100%;opacity:1;background-size:cover;background-position:center 45%;border-radius:inherit}
 .car-card:after{content:"♡";position:absolute;top:10px;right:12px;color:white;font-size:21px;z-index:2;text-shadow:0 1px 6px #000}
-.car-red:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://likeapic.com/files/5918/red-toyota-supra-gr-in-night-garage_5120x2880_likeapic.com.jpg")}
-.car-blue:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://www.kaixinlighting.com.cn/images/video-thumb2.jpg")}
+.car-red:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("assets/cars/vortex.jpg")}
+.car-blue:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("assets/cars/pulse.jpg")}
 .car-gold:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://www.hdcarwallpapers.com/download/mso_mclaren_765lt_spider_8k-2560x1440.jpg")}
-.car-green:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://www.xtrafondos.com/wallpapers/porsche-rojo-5185.jpg")}
+.car-green:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("assets/cars/venom.jpg")}
 .car-purple:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://darleypeliculas.com.br/assets/gallery-6-nUSTZNnd.jpg")}
 .car-white:before{background-image:linear-gradient(0deg,#08080af5 0%,transparent 70%),url("https://thearsenale.com/cdn/shop/articles/ryft-upgrades-the-ferrari-sf90-competition-coupe-555630.jpg?v=1704596434")}
 .car-number,.car-silhouette{display:none}
@@ -285,11 +285,11 @@ body{background:#050507}
 .neon-light{background-image:linear-gradient(0deg,#050507f5,transparent 85%),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=700&q=80")}
 .seats{background-image:linear-gradient(0deg,#050507f5,transparent 85%),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&q=80")}
 .promo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 clamp(14px,2vw,26px) 34px}
-.promo-card{min-height:128px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;border:1px solid #393238;border-radius:7px;text-decoration:none;color:#fff;background:linear-gradient(90deg,#08080af0,#08080a60),url("https://likeapic.com/files/5918/red-toyota-supra-gr-in-night-garage_5120x2880_likeapic.com.jpg") center/cover}
+.promo-card{min-height:128px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;border:1px solid #393238;border-radius:7px;text-decoration:none;color:#fff;background:linear-gradient(90deg,#08080af0,#08080a60),url("assets/cars/vortex.jpg") center/cover}
 .promo-card b{font:900 21px 'Barlow Condensed';font-style:italic}
 .promo-card span{font-size:9px;color:#e1d9dd;max-width:250px}
 .promo-card strong{align-self:flex-start;margin-top:5px;padding:7px 11px;border-radius:20px;background:#b81230;font-size:8px;letter-spacing:.6px}
-.online-promo{background-image:linear-gradient(90deg,#08080af0,#08080a60),url("https://www.xtrafondos.com/wallpapers/porsche-rojo-5185.jpg")}
+.online-promo{background-image:linear-gradient(90deg,#08080af0,#08080a60),url("assets/cars/phantom.jpg")}
 .track-promo{background-image:linear-gradient(90deg,#08080af0,#08080a60),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=80")}
 .tuning-bay{margin:16px clamp(14px,2vw,26px) 0}
 .tracks-section{padding-top:45px}

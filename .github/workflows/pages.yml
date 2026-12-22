@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html style.css game.js game3d.js game-diagnostics.js multiplayer.js city.mjs physics.mjs _site/
+          cp -R assets _site/assets
           mkdir -p _site/node_modules/three/build _site/node_modules/three/examples/jsm/loaders _site/node_modules/three/examples/jsm/utils
           cp node_modules/three/build/three.module.js _site/node_modules/three/build/
           cp node_modules/three/examples/jsm/loaders/GLTFLoader.js _site/node_modules/three/examples/jsm/loaders/
