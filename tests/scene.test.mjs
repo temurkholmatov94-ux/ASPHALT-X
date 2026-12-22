@@ -15,9 +15,9 @@ globalThis.document={querySelector:s=>stage,querySelectorAll:()=>[],getElementBy
 globalThis.window=win;globalThis.window.devicePixelRatio=2;globalThis.window.dispatchEvent=()=>{};globalThis.innerWidth=393;
 globalThis.matchMedia=()=>({matches:true});globalThis.ResizeObserver=class{observe(){}};globalThis.IntersectionObserver=class{observe(){}};
 let frame;globalThis.requestAnimationFrame=f=>{frame=f;};globalThis.CustomEvent=class{};
-get('track-select').value='sunset';get('car-select').value='apex';
+get('event-select').value='drive';get('track-select').value='sunset';get('car-select').value='apex';
 for(const id of ['pause-layer','finish-layer'])get(id).classList.add('hidden');
-let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href+'?v=drive5')).replace("'./city.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href+'?v=drive5'));
+let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href+'?v=drive5')).replace("'./city.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href+'?v=drive5')).replace("'./race.mjs?v=circuit1'",JSON.stringify(pathToFileURL(cwd+'/race.mjs').href+'?v=circuit1'));
 await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 for(let i=0;i<20&&!win.ASPHALT_X_3D?.diagnostics;i++)await new Promise(r=>setTimeout(r,5));
 assert.equal(stage.dataset.graphics,'3d',win.__ASPHALT_X_3D_ERROR);
@@ -39,3 +39,16 @@ console.log('integration passed',d());assert(d().drawCalls<400);assert(d().effec
 // Test all six playable cars retain independent front steering pivots.
 for(const style of ['vortex','pulse','apex','venom','phantom','titan']) {get('restart-btn').emit('click');get('car-select').emit('change',{target:{value:style}});get('restart-btn').emit('click');get('left-btn').emit('pointerdown');tick(30);assert(d().steering.length===2&&d().steering.every(x=>x>.1),style);get('left-btn').emit('pointerup');}
 console.log('All six car rigs passed');
+
+// Actual game loop: countdown holds car, pauses freeze the timer, and the
+// first real checkpoint is earned by driving (no direct state injection).
+get('event-select').value='circuit';get('restart-btn').emit('click');
+assert.equal(d().eventMode,'circuit');assert.equal(d().circuit.next,0);assert.equal(d().circuit.countdown,3);
+get('gas-btn').emit('pointerdown');tick(90);assert.equal(d().distance,0);assert.equal(d().circuit.elapsed,0);
+get('pause-btn').emit('click');const countdown=d().circuit.countdown;tick(120);assert.equal(d().circuit.countdown,countdown);
+get('resume-btn').emit('click');get('gas-btn').emit('pointerdown');tick(130);assert.equal(d().circuit.countdown,0);assert(d().circuit.elapsed>0);
+for(let i=0;i<800&&d().circuit.next===0;i++)tick();
+assert.equal(d().circuit.next,1);assert.equal(d().circuit.completed,1);assert.equal(d().circuit.lap,1);
+get('gas-btn').emit('pointerup');get('pause-btn').emit('click');const clock=d().circuit.elapsed;tick(60);assert.equal(d().circuit.elapsed,clock);
+get('pause-menu-btn').emit('click');assert.equal(d().circuit,null);assert(!d().active);assert(get('race-navigation').hidden);assert(!get('message').classList.contains('hidden'));
+console.log('Circuit countdown, checkpoint, pause and menu passed');

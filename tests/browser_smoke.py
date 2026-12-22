@@ -28,6 +28,7 @@ with sync_playwright() as pw:
     page.wait_for_function("document.getElementById('diagnostic-feedback').textContent.length>0")
     page.locator('#game-console summary').click()
     stage=page.locator('.stage'); stage.scroll_into_view_if_needed()
+    page.locator('#event-select').select_option('drive')
     page.locator('#start-btn').click()
     diag=lambda:page.evaluate('window.ASPHALT_X_3D.diagnostics()')
     print('start',diag(),flush=True)
@@ -67,6 +68,21 @@ with sync_playwright() as pw:
     print('reverse',diag(),flush=True)
     assert diag()['distance']>before['distance']
     if os.environ.get('SMOKE_SCREENSHOT'):page.screenshot(path=os.environ['SMOKE_SCREENSHOT'],animations='disabled')
+    page.locator('#pause-btn').click()
+    page.locator('#pause-menu-btn').click()
+    page.locator('#event-select').select_option('circuit')
+    page.locator('#start-btn').click()
+    assert diag()['circuit']['countdown']>0
+    assert page.locator('#race-navigation').is_visible()
+    page.wait_for_function('window.ASPHALT_X_3D.diagnostics().circuit.countdown===0',timeout=35000)
+    touch([point('gas-btn',1)])
+    page.wait_for_function('window.ASPHALT_X_3D.diagnostics().circuit.completed>=1',timeout=45000)
+    touch([])
+    assert diag()['circuit']['lap']==1
+    page.locator('#pause-btn').click()
+    clock=diag()['circuit']['elapsed'];page.wait_for_timeout(250);assert diag()['circuit']['elapsed']==clock
+    if os.environ.get('CIRCUIT_SCREENSHOT'):page.screenshot(path=os.environ['CIRCUIT_SCREENSHOT'],animations='disabled')
+    print('circuit',diag(),flush=True)
     print('errors',errors,flush=True)
     assert not errors,errors
     # Verify Canvas fallback can become active if both Three.js imports fail.

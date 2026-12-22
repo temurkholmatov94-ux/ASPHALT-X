@@ -8,7 +8,8 @@
   window.ASPHALT_X_FALLBACK={enable(){
     if(enabled)return;enabled=true;
     const stage=document.querySelector(".stage");
-    stage.classList.remove("has-3d");stage.dataset.graphics="2d";
+    stage.classList.remove("has-3d");stage.dataset.graphics="2d";delete stage.dataset.event;
+    $("race-navigation").hidden=true;$("race-countdown").hidden=true;$("event-label").textContent="CITY DRIVE";$("position-unit").textContent="M";$("lap-label").textContent="STAGE";$("lap-total").textContent="3";
     document.getElementById("game3d")?.remove();canvas.style.display="block";
     ui.message.classList.remove("hidden");ui.pause.classList.add("hidden");ui.finish.classList.add("hidden");
     $("pause-btn").hidden=true;$("start-btn").disabled=false;resize();draw();

@@ -51,4 +51,5 @@
 - [x] Automated physics and scene-level regressions, required before deployment
 - [ ] Profile GPU/FPS on physical Android devices
 - [ ] Verify separate axle/wheel rigging for imported vehicle assets in race mode
-- [ ] Checkpoint-based timed circuits and ranked online racing
+- [x] Two-lap checkpoint-based Central Loop, start countdown, route guidance, elapsed clock and local personal records
+- [ ] Additional timed circuits, ranked opponents and authoritative online racing

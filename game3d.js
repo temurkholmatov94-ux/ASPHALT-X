@@ -1,6 +1,7 @@
 // ASPHALT-X world-space 3D mode. Falls back to Canvas only on initialization failure.
 import {newVehicle,stepVehicle,frontWheelAngle,wheelTravel,fixedClock,box,overlaps,clamp,CITY,trafficFleet,resetTraffic,stepTraffic,trafficSignal,newDamage,damageCondition,impactDamage,dentVertex} from './physics.mjs?v=drive5';
 import {cityLayout} from './city.mjs?v=drive5';
+import {CIRCUIT,newCircuit,countDown,advanceCircuit,navigationTarget,formatRaceTime,readRecord,saveRecord} from './race.mjs?v=circuit1';
 (async()=>{
   const stage=document.querySelector(".stage"),fallback=document.getElementById("game");
   if(!stage||!fallback)return;
@@ -596,6 +597,30 @@ import {cityLayout} from './city.mjs?v=drive5';
     }
     player.scale.set(.84,.84,.84);configureBody();
     const RACE_LAP_LENGTH=540,RACE_LAPS=3;
+    let race=null,raceCar='apex',record=null,eventMode='drive';
+    const recordStorage=()=>{try{return window.localStorage}catch{return null}};
+    // The single reusable gate is decorative; it never participates in physics.
+    // Moving one small group instead of drawing every gate saves draw calls.
+    const raceGate=new THREE.Group(),gateMat=new THREE.MeshBasicMaterial({color:0x50e7df,transparent:true,opacity:.88}),
+      gateGroundMat=new THREE.MeshBasicMaterial({color:0x50e7df,transparent:true,opacity:.42,depthWrite:false});
+    for(const side of [-1,1]){
+      const post=new THREE.Mesh(new THREE.BoxGeometry(.22,4.6,.32),gateMat);post.position.set(side*10.5,2.3,0);raceGate.add(post);
+    }
+    const gateBeam=new THREE.Mesh(new THREE.BoxGeometry(21.22,.22,.32),gateMat);gateBeam.position.y=4.6;raceGate.add(gateBeam);
+    const gateLine=new THREE.Mesh(new THREE.PlaneGeometry(21,1.5),gateGroundMat);gateLine.rotation.x=-Math.PI/2;gateLine.position.y=.043;raceGate.add(gateLine);
+    // Downward chevron hangs over the road without blocking the driver.
+    for(const side of [-1,1]){
+      const arrow=new THREE.Mesh(new THREE.BoxGeometry(1.2,.15,.22),gateMat);arrow.position.set(side*.4,4.02,0);arrow.rotation.z=side*Math.PI/4;raceGate.add(arrow);
+    }
+    raceGate.visible=false;scene.add(raceGate);
+    function updateRaceGate(){
+      raceGate.visible=!!race&&!race.finished;
+      if(!raceGate.visible)return;
+      const gate=CIRCUIT.gates[race.next],lastGate=race.next===CIRCUIT.gates.length-1;
+      raceGate.position.set(gate.x,0,gate.z);
+      raceGate.rotation.y=-Math.atan2(gate.dx,-gate.dz);
+      gateMat.color.setHex(lastGate?0xffcc70:0x50e7df);gateGroundMat.color.copy(gateMat.color);
+    }
     const fixed=fixedClock();
     const hitTest=candidate=>city.colliders.hit(candidate)||rivals.find(r=>overlaps(candidate,r.body))?.body||null;
     let engineCtx=null,engineOsc=null,engineGain=null,engineOsc2=null,engineGain2=null,engineFilter=null,exhaustNoise=null,exhaustNoiseGain=null,exhaustNoiseFilter=null,squealOsc=null,squealGain=null,driftNoise=null,driftNoiseGain=null,driftNoiseFilter=null,nitroOsc=null,nitroGain=null,nitroFilter=null,nitroNoise=null,nitroNoiseGain=null,nitroNoiseFilter=null,turboOsc=null,turboGain=null,turboFilter=null,blowoffOsc=null,blowoffGain=null,previousNitro=false,previousThrottle=false,lastAudioGear=1;
@@ -718,6 +743,14 @@ import {cityLayout} from './city.mjs?v=drive5';
     function updateMap(){
       if(!mapCtx||!layerCtx||!started)return;
       mapCtx.clearRect(0,0,160,160);mapCtx.drawImage(mapLayer,0,0);
+      if(race&&!race.finished){
+        mapCtx.strokeStyle='#54e6df';mapCtx.lineWidth=2.5;mapCtx.beginPath();
+        CIRCUIT.path.forEach(([x,z],i)=>i?mapCtx.lineTo(mapCoord(x),mapCoord(z)):mapCtx.moveTo(mapCoord(x),mapCoord(z)));mapCtx.stroke();
+        for(let i=0;i<CIRCUIT.gates.length;i++){
+          const g=CIRCUIT.gates[i];mapCtx.fillStyle=i===race.next?'#fff8bb':i<race.next?'#3a8a87':'#91d8d9';
+          mapCtx.beginPath();mapCtx.arc(mapCoord(g.x),mapCoord(g.z),i===race.next?4:2,0,Math.PI*2);mapCtx.fill();
+        }
+      }
       mapCtx.fillStyle='#e9aa68';
       for(const r of rivals){mapCtx.beginPath();mapCtx.arc(mapCoord(r.body.x),mapCoord(r.body.z),1.5,0,Math.PI*2);mapCtx.fill();}
       mapCtx.save();mapCtx.translate(mapCoord(body.x),mapCoord(body.z));mapCtx.rotate(body.heading);
@@ -730,8 +763,24 @@ import {cityLayout} from './city.mjs?v=drive5';
       hud.speed.textContent=String(kmh).padStart(3,"0");
       hud.gear.textContent=body.speed<-.1?"R":String(clamp(Math.ceil(kmh/(stats.topSpeed/6)),1,6));
       hud.nitro.style.width=body.nitro+"%";hud.nitroPct.textContent=Math.round(body.nitro)+"%";
-      hud.lap.textContent=String(raceLap);
-      hud.position.textContent=String(Math.round(body.distance));updateMap();
+      hud.lap.textContent=String(race?race.lap:raceLap);
+      hud.position.textContent=race?formatRaceTime(race.elapsed):String(Math.round(body.distance));
+      $("event-label").textContent=race?"CENTRAL LOOP":"CITY DRIVE";
+      $("position-unit").textContent=race?"":"M";
+      $("lap-label").textContent=race?"LAP":"STAGE";$("lap-total").textContent=String(race?CIRCUIT.laps:RACE_LAPS);
+      const nav=$("race-navigation"),count=$("race-countdown");
+      nav.hidden=!race||!started||finished;
+      count.hidden=!race||!active||(race.countdown===0&&race.elapsed>=.7);
+      if(race){
+        const target=navigationTarget(race,body),dx=target.x-body.x,dz=target.z-body.z;
+        const bearing=Math.atan2(dx,-dz)-body.heading;
+        $("race-arrow").style.transform="rotate("+bearing+"rad)";
+        $("race-checkpoint").textContent=(race.next===CIRCUIT.gates.length-1?"LAP LINE":"CHECKPOINT "+(race.next+1)+"/"+CIRCUIT.gates.length);
+        $("race-target-distance").textContent=Math.round(Math.hypot(dx,dz))+" m";
+        $("race-best").textContent=formatRaceTime(record);
+        const countText=race.countdown>0?String(Math.ceil(race.countdown)):"GO!";if(count.textContent!==countText)count.textContent=countText;
+      }
+      updateMap();
       const condition=Math.round(damageCondition(damage)*100),meter=$("condition-fill"),label=$("condition-pct");
       if(meter){meter.style.width=condition+"%";meter.style.backgroundColor=condition>65?"#62dcb1":condition>35?"#f6b65c":"#ff455b";}
       if(label)label.textContent=condition+"%";
@@ -741,6 +790,9 @@ import {cityLayout} from './city.mjs?v=drive5';
     function begin(){
       if(stage.dataset.graphics!=="3d")return;
       refreshTunedCar(true);baseStats=tunedStats();stats={...baseStats};rideHeight=tuning.ride==="high"?.12:0;body=newVehicle();configureBody();clearInput();fixed.reset();resetEffects();
+      eventMode=$("event-select").value==="circuit"?"circuit":"drive";stage.dataset.event=eventMode;
+      race=eventMode==="circuit"?newCircuit():null;raceCar=player.userData.design;record=race?readRecord(recordStorage(),raceCar):null;
+      updateRaceGate();last=performance.now();
       active=true;paused=false;finished=false;started=true;speed=0;steer=0;drifting=false;raceLap=1;
       player.position.set(body.x,0,body.z);player.rotation.set(0,0,0);
       player.userData.steeringWheels.forEach(w=>w.rotation.y=0);player.userData.wheels.forEach(w=>w.rotation.x=0);
@@ -755,14 +807,31 @@ import {cityLayout} from './city.mjs?v=drive5';
     function pause(){
       if(stage.dataset.graphics!=="3d"||!started||finished)return;
       if(active){active=false;paused=true;body.boosting=false;clearInput();fixed.reset();$("pause-layer").classList.remove("hidden");}
-      else if(paused){active=true;paused=false;last=performance.now();fixed.reset();$("pause-layer").classList.add("hidden");startAudio();}
+      else if(paused){active=true;paused=false;last=performance.now();fixed.reset();$("pause-layer").classList.add("hidden");startAudio();}updateHud();
     }
     function finish(){
       active=false;finished=true;clearInput();body.speed=0;speed=0;body.boosting=false;
-      $("finish-title").textContent="DRIVE COMPLETE!";
-      $("finish-copy").textContent="Three distance stages completed. Ready for another run?";
+      if(race){
+        const isBest=record===null||race.elapsed<record;
+        if(isBest){saveRecord(recordStorage(),raceCar,race.elapsed);record=race.elapsed;}
+        $("finish-title").textContent=isBest?"PERSONAL BEST!":"RACE COMPLETE!";
+        $("finish-copy").textContent="TIME "+formatRaceTime(race.elapsed)+" · BEST LAP "+formatRaceTime(race.bestLap)+" · "+(isBest?"NEW RECORD":"BEST "+formatRaceTime(record))+" · "+Math.round(damageCondition(damage)*100)+"% CONDITION";
+        updateRaceGate();
+      }else{
+        $("finish-title").textContent="DRIVE COMPLETE!";
+        $("finish-copy").textContent="Three distance stages completed. Ready for another run?";
+      }
       $("finish-layer").classList.remove("hidden");$("pause-btn").hidden=true;updateHud();
     }
+    function returnToMenu(){
+      active=false;paused=false;finished=false;started=false;clearInput();fixed.reset();
+      race=null;record=null;eventMode='drive';delete stage.dataset.event;raceGate.visible=false;
+      body=newVehicle();configureBody();resetEffects();rivals.forEach(r=>{resetTraffic(r);renderTraffic(r);});
+      $("pause-btn").hidden=true;if(mapPanel)mapPanel.hidden=true;$("condition-hud").hidden=true;
+      $("pause-layer").classList.add("hidden");$("finish-layer").classList.add("hidden");$("message").classList.remove("hidden");
+      raceLap=1;renderPose(0,performance.now());updateHud();
+    }
+    $("pause-menu-btn").addEventListener("click",returnToMenu);$("finish-menu-btn").addEventListener("click",returnToMenu);
     $("start-btn").addEventListener("click",begin);$("restart-btn").addEventListener("click",begin);
     $("resume-btn").addEventListener("click",pause);$("pause-btn").addEventListener("click",pause);
     const driveKeys=new Set(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space","ShiftLeft","ShiftRight","KeyA","KeyD","KeyW","KeyS","KeyX","KeyC"]);
@@ -791,6 +860,7 @@ import {cityLayout} from './city.mjs?v=drive5';
     const input={};
     function simulate(dt,now){
       if(!active)return;
+      if(race&&countDown(race,dt))return;
       input.gas=pressed.ArrowUp||pressed.KeyW;input.brake=pressed.ArrowDown||pressed.KeyS;
       input.nitro=pressed.Space||pressed.ShiftLeft||pressed.ShiftRight;input.drift=pressed.KeyX||pressed.KeyC;
       input.steer=Number(!!(pressed.ArrowRight||pressed.KeyD))-Number(!!(pressed.ArrowLeft||pressed.KeyA));
@@ -816,8 +886,13 @@ import {cityLayout} from './city.mjs?v=drive5';
         player.userData.wheels[i].rotation.x-=wheelTravel(before,body,x,z,angle)/radius;
       });
       effectTimer+=dt;if(body.drifting&&effectTimer>.1){effectTimer=0;driftEffects();}
-      raceLap=Math.min(RACE_LAPS,Math.floor(body.distance/RACE_LAP_LENGTH)+1);
-      if(body.distance>=RACE_LAP_LENGTH*RACE_LAPS)finish();
+      if(race){
+        const event=advanceCircuit(race,before,body,dt,body.speed>0);
+        if(event){updateRaceGate();if(event==='finish')finish();else updateHud();}
+      }else{
+        raceLap=Math.min(RACE_LAPS,Math.floor(body.distance/RACE_LAP_LENGTH)+1);
+        if(body.distance>=RACE_LAP_LENGTH*RACE_LAPS)finish();
+      }
     }
     function renderPose(dt,now){
       speed=body.speed*3.6;steer=body.steer;drifting=body.drifting;
@@ -872,7 +947,7 @@ import {cityLayout} from './city.mjs?v=drive5';
     renderPose(0,performance.now());updateHud();
     stage.classList.add("has-3d");stage.dataset.graphics="3d";$("start-btn").disabled=false;
     // Read-only diagnostics for regression tests and mobile debugging.
-    window.ASPHALT_X_3D.diagnostics=()=>({active,paused,finished,x:body.x,z:body.z,heading:body.heading,speed:body.speed*3.6,nitro:body.nitro,distance:body.distance,collisionCount,condition:Math.round(damageCondition(damage)*100),damage:{...damage},lastDamageZone,trafficVehicles:rivals.length,trafficStopped:rivals.filter(r=>r.speed<.15).length,trafficTime,trafficDistance:rivals.reduce((n,r)=>n+r.travel,0),yawRate:body.yawRate,lateralAccel:body.lateralAccel,longitudinalAccel:body.longitudinalAccel,slip:body.slip,drifting:body.drifting,boosting:body.boosting,suspension:{...body.suspension},steering:player.userData.steeringWheels.map(w=>w.rotation.y),wheelRoll:player.userData.wheels.map(w=>w.rotation.x),design:player.userData.design,districts:city.districts.length,cityObjects:city.visuals.length,colliders:city.colliders.size,effects:effects.length,...lastStats});
+    window.ASPHALT_X_3D.diagnostics=()=>({active,paused,finished,eventMode,circuit:race?{...race,gateCount:CIRCUIT.gates.length,best:record}:null,x:body.x,z:body.z,heading:body.heading,speed:body.speed*3.6,nitro:body.nitro,distance:body.distance,collisionCount,condition:Math.round(damageCondition(damage)*100),damage:{...damage},lastDamageZone,trafficVehicles:rivals.length,trafficStopped:rivals.filter(r=>r.speed<.15).length,trafficTime,trafficDistance:rivals.reduce((n,r)=>n+r.travel,0),yawRate:body.yawRate,lateralAccel:body.lateralAccel,longitudinalAccel:body.longitudinalAccel,slip:body.slip,drifting:body.drifting,boosting:body.boosting,suspension:{...body.suspension},steering:player.userData.steeringWheels.map(w=>w.rotation.y),wheelRoll:player.userData.wheels.map(w=>w.rotation.x),design:player.userData.design,districts:city.districts.length,cityObjects:city.visuals.length,colliders:city.colliders.size,effects:effects.length,...lastStats});
     renderer.domElement.addEventListener("webglcontextlost",event=>{
       event.preventDefault();
       active=false;clearInput();engineCtx?.close?.().catch(()=>{});engineCtx=null;

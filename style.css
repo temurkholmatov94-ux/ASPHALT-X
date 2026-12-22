@@ -443,3 +443,20 @@ body{background:#050507}
 .condition-track{height:4px;background:#0e1721bb;border-radius:4px;overflow:hidden}
 .condition-track i{display:block;width:100%;height:100%;background:#62dcb1;transition:width .18s,background-color .18s}
 @media(pointer:coarse),(max-width:650px){.condition-hud{top:120px;width:101px}.condition-hud>div:first-child{font-size:8px;letter-spacing:.2px}}
+
+/* Checkpoint race: compact navigation, countdown and time readout. */
+#event-selectors{flex-wrap:wrap;max-width:480px}
+#event-selectors .event-choice{flex:0 0 100%}
+.stage[data-event="circuit"] .hud-left .position{font-size:clamp(28px,4.1vw,48px);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.race-countdown{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;font:900 clamp(90px,17vw,185px)/1 'Barlow Condensed',sans-serif;color:#f6f9ff;text-shadow:0 3px 24px #0a152c,0 0 45px #2ed7ff99}
+.race-countdown[hidden],.race-navigation[hidden]{display:none}
+.race-navigation{position:absolute;z-index:3;right:16px;top:125px;max-width:155px;background:#0d1520dc;border:1px solid #53d7e37a;border-radius:6px;color:#d9e9ef;padding:8px 10px;pointer-events:none;box-shadow:0 4px 14px #0005}
+.race-navigation>div{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#race-arrow{display:inline-block;color:#5df6ed;font:900 27px/1 'Inter',sans-serif;min-width:22px;text-align:center}
+.race-navigation b{display:block;font-size:10px;letter-spacing:.4px;color:#e5faff}
+.race-navigation small{font-size:10px;color:#adbecd}
+.race-navigation>small{display:flex;gap:8px;align-items:center;border-top:1px solid #ffffff26;padding-top:6px}
+.race-menu-btn{margin-top:13px;padding:10px 14px;cursor:pointer;background:#10151eaa;border:1px solid #657389;color:#ecf3fa;font:800 10px 'Inter',sans-serif;letter-spacing:1px}
+.race-menu-btn:focus-visible{outline:2px solid #5df6ed}
+.stage[data-graphics="2d"] #event-selectors .event-choice,.stage[data-graphics="2d"] .race-menu-btn,.stage[data-graphics="2d"] .race-navigation,.stage[data-graphics="2d"] .race-countdown{display:none}
+@media(pointer:coarse),(max-width:650px){.race-navigation{right:9px;top:155px;padding:5px;max-width:103px}.race-navigation b,.race-navigation small{font-size:8px;letter-spacing:0}.race-navigation>div{gap:4px}#race-arrow{font-size:22px;min-width:18px}.stage[data-event="circuit"] .hud-left .position{font-size:32px}.race-menu-btn{padding:8px 12px}}

@@ -16,7 +16,11 @@ Canvas fallback if the 3D renderer cannot start.
 | Nitro | Space / Shift with throttle | N₂O + GAS |
 | Pause / resume | P | Pause / RESUME |
 
-Select a car and tune it before starting. Three distance stages complete a city drive;
+Select a car and tune it before starting. **Central Loop** is a timed two-lap street
+circuit with a three-second countdown, seven ordered directional checkpoints per lap,
+route guidance through intersections and a local per-car best time (when browser storage is available).
+The highlighted gate and minimap show where to go next. Pausing stops the race clock.
+Choose **City Distance Drive** for the original three distance stages instead.
 Ten autonomous ambient traffic vehicles travel rounded, right-hand lane routes, brake for traffic lights and nearby vehicles, and steer their front wheels through corners. They are not ranked race opponents. Lights use a shared simulation clock with amber and all-red clearance. Collisions accumulate directional body damage and reduce condition, acceleration, top speed and grip; restarting restores the car. Damage is an arcade abstraction, not soft-body physics. The city includes 16 blocks across five district types (downtown, residential, industrial, parks and plaza). A live map shows your position, heading and nearby traffic. Selecting Golden Hour, Neon Night or Sunlit City changes the sky and lighting, not the layout. Online rooms use the v2 world-position protocol;
 they are a preview, not authoritative multiplayer racing.
 
@@ -29,6 +33,7 @@ they are a preview, not authoritative multiplayer racing.
   A visual spring/damper models chassis pitch, roll and heave without lifting the
   wheel contact points. This is an arcade handling model, not a full tyre, gearbox
   or multi-body suspension simulation.
+- `race.mjs`: ordered swept checkpoint crossing, countdown, lap and total timing, corner-aware guidance and local records.
 - `city.mjs`: varied original city districts, crosswalks, lane markings, landscaping, signal poles, signs and skyline; collision footprints are generated from solid visual geometry.
 - `game3d.js`: 3D city, rigged cars, garage, UI, audio and touch input. Race cars use
   six original lofted body styles, individually modelled wheel arches, glass cabins, LED signatures, forged wheel designs and separate steering/rolling pivots. The garage defaults to the actual playable model; existing optional imported GLBs are selectable reference-only previews. City geometry is instanced, and static car meshes are batched by material. Sky, reflections and asphalt grain are generated locally.
@@ -53,6 +58,7 @@ The physics tests cover acceleration, both steering directions, reverse, high-sp
 collision, traffic and all four city boundaries, nitro and frame-rate invariance,
 top speed, reverse delay, grip allocation, drift recovery, wheel paths,
 suspension response and deterministic mixed-input stress testing. Traffic and damage tests cover signal phases, continuous route geometry, red-light stopping, two-minute deterministic traffic runs with a blocking player, all four impact zones and bounded dents. Design tests check six distinct geometries, steering envelopes, tuned collision bounds and exact city solid-footprint correspondence.
+Race regressions verify gate direction, swept crossing, skipped-gate rejection, two-lap completion, route clearance, countdown and storage-denial behavior.
 The scene regression uses real Three.js objects and a counting renderer (not WebGL)
 to exercise the actual game loop and mobile pointer event logic. Deployments run both
 test suites before publishing static files.
@@ -64,7 +70,7 @@ python tests/browser_smoke.py
 # Or set CHROMIUM_PATH to a compatible browser executable.
 ```
 It tests a mobile-sized WebGL session with simultaneous touch inputs, collisions,
-reverse, damage and condition HUD, pause, and the 2D fallback. External network dependencies are isolated in
+reverse, damage and condition HUD, pause, actual first-checkpoint passage and the 2D fallback. The 2D compatibility mode remains a distance drive only. External network dependencies are isolated in
 this test, so online rooms and remote GLBs require separate live checks.
 
 For browser debugging: `window.ASPHALT_X_3D.diagnostics()` returns a read-only snapshot
