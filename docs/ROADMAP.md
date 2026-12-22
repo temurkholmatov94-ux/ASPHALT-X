@@ -52,4 +52,5 @@
 - [ ] Profile GPU/FPS on physical Android devices
 - [ ] Verify separate axle/wheel rigging for imported vehicle assets in race mode
 - [x] Two-lap checkpoint-based Central Loop, start countdown, route guidance, elapsed clock and local personal records
-- [ ] Additional timed circuits, ranked opponents and authoritative online racing
+- [x] Three ranked arcade opponents, three difficulty levels, live standings, race results and persistent race points
+- [ ] Additional timed circuits, spendable reward progression and authoritative online racing

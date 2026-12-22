@@ -15,9 +15,11 @@ globalThis.document={querySelector:s=>stage,querySelectorAll:()=>[],getElementBy
 globalThis.window=win;globalThis.window.devicePixelRatio=2;globalThis.window.dispatchEvent=()=>{};globalThis.innerWidth=393;
 globalThis.matchMedia=()=>({matches:true});globalThis.ResizeObserver=class{observe(){}};globalThis.IntersectionObserver=class{observe(){}};
 let frame;globalThis.requestAnimationFrame=f=>{frame=f;};globalThis.CustomEvent=class{};
+const saved=new Map();
+win.localStorage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
 get('event-select').value='drive';get('track-select').value='sunset';get('car-select').value='apex';
 for(const id of ['pause-layer','finish-layer'])get(id).classList.add('hidden');
-let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href+'?v=drive5')).replace("'./city.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href+'?v=drive5')).replace("'./race.mjs?v=circuit1'",JSON.stringify(pathToFileURL(cwd+'/race.mjs').href+'?v=circuit1'));
+let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href+'?v=drive5')).replace("'./city.mjs?v=drive5'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href+'?v=drive5')).replace("'./race.mjs?v=circuit1'",JSON.stringify(pathToFileURL(cwd+'/race.mjs').href+'?v=circuit1')).replace("'./competition.mjs?v=competition1'",JSON.stringify(pathToFileURL(cwd+'/competition.mjs').href+'?v=competition1'));
 await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 for(let i=0;i<20&&!win.ASPHALT_X_3D?.diagnostics;i++)await new Promise(r=>setTimeout(r,5));
 assert.equal(stage.dataset.graphics,'3d',win.__ASPHALT_X_3D_ERROR);
@@ -52,3 +54,42 @@ assert.equal(d().circuit.next,1);assert.equal(d().circuit.completed,1);assert.eq
 get('gas-btn').emit('pointerup');get('pause-btn').emit('click');const clock=d().circuit.elapsed;tick(60);assert.equal(d().circuit.elapsed,clock);
 get('pause-menu-btn').emit('click');assert.equal(d().circuit,null);assert(!d().active);assert(get('race-navigation').hidden);assert(!get('message').classList.contains('hidden'));
 console.log('Circuit countdown, checkpoint, pause and menu passed');
+
+// Competitive mode uses the same fixed-step simulation and pause state.
+get('event-select').value='competition';get('difficulty-select').value='expert';get('event-select').emit('change');
+get('start-btn').emit('click');assert.equal(d().eventMode,'competition');assert.equal(d().trafficVehicles,0);assert.equal(d().opponents.length,3);assert.equal(d().difficulty,'expert');
+tick(90);assert(d().opponents.every(c=>c.travel===0));assert.equal(d().circuit.elapsed,0);
+tick(240);assert(d().opponents.every(c=>c.travel>0));assert.equal(d().standings.length,4);assert(!get('competition-order').hidden);
+get('pause-btn').emit('click');const opponentsPaused=d().opponents;tick(60);assert.deepEqual(d().opponents,opponentsPaused);
+get('pause-menu-btn').emit('click');assert.equal(d().opponents.length,0);assert.equal(d().trafficVehicles,10);assert(get('competition-order').hidden);
+console.log('Competitive mode, shared countdown, opponents and pause passed');
+
+// Drive both laps with feedback from read-only diagnostics, never injecting poses.
+import {roundedRoute,sampleRoute} from '../physics.mjs';
+get('event-select').value='competition';get('difficulty-select').value='rookie';get('start-btn').emit('click');
+const route=roundedRoute([[0,80],[0,-80],[80,-80],[80,80]],1.0,10);
+let progress=route.segments[0].from[1]-4;
+const keys={};const press=(id,on)=>{if(keys[id]===on)return;keys[id]=on;get(id).emit(on?'pointerdown':'pointerup');};
+tick(181);
+for(let i=0;i<220*60&&!d().finished;i+=3){
+  const car=d();
+  let best=Infinity,closest=progress;
+  for(let j=-2;j<=10;j+=.5){const p=sampleRoute(route,progress+j);const dist=Math.hypot(car.x-p.x,car.z-p.z);if(dist<best){best=dist;closest=progress+j;}}
+  progress=closest;
+  const target=sampleRoute(route,progress+5);
+  const error=Math.atan2(Math.sin(Math.atan2(target.x-car.x,car.z-target.z)-car.heading),Math.cos(Math.atan2(target.x-car.x,car.z-target.z)-car.heading));
+  press('right-btn',error>.035);press('left-btn',error<-.035);
+  press('gas-btn',car.speed<32);press('brake-btn',car.speed>35);
+  tick(3);
+}
+
+const result=d();
+assert(result.finished);assert.equal(result.circuit.completed,14);assert.equal(result.collisionCount,0);
+assert.equal(result.standings.find(e=>e.id==='player').place,4);
+assert.equal(result.points,25);assert.equal(saved.get('asphalt-x:race-points:v1'),'25');
+assert.equal(get('finish-title').textContent,'4TH PLACE!');
+assert.equal(get('competition-reward').textContent,'+25 POINTS · 25 TOTAL');
+assert(!get('competition-results').hidden);assert(result.drawCalls<400);
+tick(180);assert.equal(d().points,25);assert.equal(saved.get('asphalt-x:race-points:v1'),'25');
+get('restart-btn').emit('click');assert.equal(d().points,25);assert.equal(d().opponents.length,3);assert(d().opponents.every(c=>c.travel===0));assert(get('competition-results').hidden);
+console.log('Full two-lap competition through normal controls, placement, persistent reward and duplicate-award protection passed');

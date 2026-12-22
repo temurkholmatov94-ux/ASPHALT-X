@@ -16,12 +16,12 @@ Canvas fallback if the 3D renderer cannot start.
 | Nitro | Space / Shift with throttle | N₂O + GAS |
 | Pause / resume | P | Pause / RESUME |
 
-Select a car and tune it before starting. **Central Loop** is a timed two-lap street
+Select a car and tune it before starting. **Central Loop · AI Race** (default) pits you against three original opponents: Nova, Ghost and Blaze. Rookie, Standard and Expert set rival pace, cornering speed, acceleration and reward multipliers. Live standings use ordered checkpoints and sector progress; a race result locks when you cross the final gate. Awarded points persist locally when storage is available (otherwise only for the session). Rivals use distinct rounded racing lines, collision checks and braking for blockers, not the full player vehicle model or learned AI. Ambient traffic is disabled in this event. Points are earned in-game only and are not yet spendable. **Central Loop · Time Trial** is a timed two-lap street
 circuit with a three-second countdown, seven ordered directional checkpoints per lap,
 route guidance through intersections and a local per-car best time (when browser storage is available).
 The highlighted gate and minimap show where to go next. Pausing stops the race clock.
 Choose **City Distance Drive** for the original three distance stages instead.
-Ten autonomous ambient traffic vehicles travel rounded, right-hand lane routes, brake for traffic lights and nearby vehicles, and steer their front wheels through corners. They are not ranked race opponents. Lights use a shared simulation clock with amber and all-red clearance. Collisions accumulate directional body damage and reduce condition, acceleration, top speed and grip; restarting restores the car. Damage is an arcade abstraction, not soft-body physics. The city includes 16 blocks across five district types (downtown, residential, industrial, parks and plaza). A live map shows your position, heading and nearby traffic. Selecting Golden Hour, Neon Night or Sunlit City changes the sky and lighting, not the layout. Online rooms use the v2 world-position protocol;
+In time trial and distance drive, ten autonomous ambient traffic vehicles travel rounded, right-hand lane routes, brake for traffic lights and nearby vehicles, and steer their front wheels through corners. They are not ranked race opponents. Lights use a shared simulation clock with amber and all-red clearance. Collisions accumulate directional body damage and reduce condition, acceleration, top speed and grip; restarting restores the car. Damage is an arcade abstraction, not soft-body physics. The city includes 16 blocks across five district types (downtown, residential, industrial, parks and plaza). A live map shows your position, heading and nearby traffic. Selecting Golden Hour, Neon Night or Sunlit City changes the sky and lighting, not the layout. Online rooms use the v2 world-position protocol;
 they are a preview, not authoritative multiplayer racing.
 
 ## Architecture
@@ -34,6 +34,7 @@ they are a preview, not authoritative multiplayer racing.
   wheel contact points. This is an arcade handling model, not a full tyre, gearbox
   or multi-body suspension simulation.
 - `race.mjs`: ordered swept checkpoint crossing, countdown, lap and total timing, corner-aware guidance and local records.
+- `competition.mjs`: fixed-step arcade opponents, ordered race ranking, difficulty and local reward accounting.
 - `city.mjs`: varied original city districts, crosswalks, lane markings, landscaping, signal poles, signs and skyline; collision footprints are generated from solid visual geometry.
 - `game3d.js`: 3D city, rigged cars, garage, UI, audio and touch input. Race cars use
   six original lofted body styles, individually modelled wheel arches, glass cabins, LED signatures, forged wheel designs and separate steering/rolling pivots. The garage defaults to the actual playable model; existing optional imported GLBs are selectable reference-only previews. City geometry is instanced, and static car meshes are batched by material. Sky, reflections and asphalt grain are generated locally.
@@ -58,7 +59,7 @@ The physics tests cover acceleration, both steering directions, reverse, high-sp
 collision, traffic and all four city boundaries, nitro and frame-rate invariance,
 top speed, reverse delay, grip allocation, drift recovery, wheel paths,
 suspension response and deterministic mixed-input stress testing. Traffic and damage tests cover signal phases, continuous route geometry, red-light stopping, two-minute deterministic traffic runs with a blocking player, all four impact zones and bounded dents. Design tests check six distinct geometries, steering envelopes, tuned collision bounds and exact city solid-footprint correspondence.
-Race regressions verify gate direction, swept crossing, skipped-gate rejection, two-lap completion, route clearance, countdown and storage-denial behavior.
+Race regressions verify gate direction, swept crossing, skipped-gate rejection, two-lap completion, route clearance, countdown and storage-denial behavior. Competitive regressions simulate all three difficulties to the finish without solid overlap, check yielding and ranking, and complete both player laps in the scene test without injecting vehicle state. The scene test verifies reward persistence and no repeated award.
 The scene regression uses real Three.js objects and a counting renderer (not WebGL)
 to exercise the actual game loop and mobile pointer event logic. Deployments run both
 test suites before publishing static files.
