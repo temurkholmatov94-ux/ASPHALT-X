@@ -197,19 +197,21 @@ import {cityLayout} from './city.mjs';
 
     const carAssetUrls={vortex:"https://cdn.mint.gg/owned-artifacts/976c83fc5cb1b2fa07eb22a3b938efe95ad8bdb77c5e1650950ce33d3a4da6d6",pulse:"https://cdn.mint.gg/owned-artifacts/5fd14cf8dd82a15b4716da69bd19d70293fa63db75b1f017f960e8b5439fff87",apex:"https://cdn.mint.gg/owned-artifacts/aea794d9f72dc46ad1dbde93db24a3e51704af4e9482fdbe6dbda56c66b9b322",venom:"https://cdn.mint.gg/owned-artifacts/8613efbd52c92ba1b9c577dc3845483bdc53861edad274584ec178b602b27cef",phantom:"https://cdn.mint.gg/owned-artifacts/a48562173ee793d79703636cb0ccc623ae9b75bd3299837797fbad45f7dc6946",titan:"https://cdn.mint.gg/owned-artifacts/acc954efb46bff72fba0f3f1135e5a658b6bce6c5882ff1c2259c78f5ab1bfe4"};
     const loadedCarAssets=new Map();
+    const pendingCarAssets=new Map();
     const failedCarAssets=new Set();
     function applyRealCarModel(root,style="vortex"){
       if(!gltfLoader)return;
       const url=carAssetUrls[style]||carAssetUrls.vortex;
       const install=source=>{
-        if(!root||!root.parent)return;
+        if(!root||!root.parent)return false;
+        if(root.userData.realModel)return true;
         const model=source.clone(true);
         model.rotation.y=Math.PI;
         model.updateMatrixWorld(true);
         let bounds=new THREE.Box3().setFromObject(model);
         let size=bounds.getSize(new THREE.Vector3());
         const longest=Math.max(size.x,size.z);
-        if(!Number.isFinite(longest)||longest<.05){console.warn("ASPHALT-X invalid car dimensions",style,size);return}
+        if(!Number.isFinite(longest)||longest<.05){console.warn("ASPHALT-X invalid car dimensions",style,size);return false}
         // The race chassis is about 4.4 game units long; keep real proportions.
         const scale=4.4/longest;
         model.scale.setScalar(scale);
@@ -220,30 +222,42 @@ import {cityLayout} from './city.mjs';
         model.position.z-=center.z;
         model.position.y-=bounds.min.y;
         model.updateMatrixWorld(true);
-        if(root.userData.realModel)return;
         disposeCar(root);root.clear();
         model.traverse(o=>{if(o.isMesh)o.userData.sharedAsset=true});
         root.add(model);
         root.userData.wheels=[];root.userData.steeringWheels=[];
         root.userData.realModel=true;
         root.userData.modelStyle=style;
+        return true;
       };
-      if(loadedCarAssets.has(url)){install(loadedCarAssets.get(url));return}
+      const attach=source=>{
+        // Selecting another car or starting a race can remove the showroom root while GLB loads.
+        // This is normal cancellation, not an error. The cached model remains available.
+        if(!root?.parent)return;
+        if(install(source))window.dispatchEvent(new CustomEvent("asphalt-car-model",{detail:{status:"loaded",style}}));
+        else console.warn("[ASPHALT-X] Optional showroom model has invalid geometry:",style);
+      };
+      if(loadedCarAssets.has(url)){attach(loadedCarAssets.get(url));return;}
       if(failedCarAssets.has(url))return;
-      console.info("[ASPHALT-X] Loading real GLB:",style,url);
-      gltfLoader.load(url,gltf=>{
-        loadedCarAssets.set(url,gltf.scene);
-        console.info("[ASPHALT-X] GLB loaded:",style,"scenes:",gltf.scenes?.length);
-        install(gltf.scene);
-        if(root.userData.realModel) window.dispatchEvent(new CustomEvent("asphalt-car-model",{detail:{status:"loaded",style}}));
-        else console.error("[ASPHALT-X] GLB loaded but install did not attach:",style);
-      },event=>{
-        if(event.total) console.info("[ASPHALT-X] GLB progress:",style,Math.round(event.loaded/event.total*100)+"%");
-      },error=>{
-        failedCarAssets.add(url);
-        console.error("[ASPHALT-X] GLB LOAD FAILED:",style,url,error);
-        window.dispatchEvent(new CustomEvent("asphalt-car-model",{detail:{status:"error",style,message:String(error)}}));
-      });
+      let pending=pendingCarAssets.get(url);
+      if(!pending){
+        console.info("[ASPHALT-X] Loading real GLB:",style,url);
+        pending=gltfLoader.loadAsync(url,event=>{
+          if(event.total)console.info("[ASPHALT-X] GLB progress:",style,Math.round(event.loaded/event.total*100)+"%");
+        }).then(gltf=>{
+          loadedCarAssets.set(url,gltf.scene);
+          console.info("[ASPHALT-X] GLB loaded:",style,"scenes:",gltf.scenes?.length);
+          return gltf.scene;
+        }).catch(error=>{
+          failedCarAssets.add(url);
+          diagnostics?.record("Optional showroom model unavailable",style+": "+String(error));
+          console.warn("[ASPHALT-X] Optional showroom model unavailable:",style,error);
+          window.dispatchEvent(new CustomEvent("asphalt-car-model",{detail:{status:"error",style,message:String(error)}}));
+          return null;
+        }).finally(()=>pendingCarAssets.delete(url));
+        pendingCarAssets.set(url,pending);
+      }
+      pending.then(source=>{if(source)attach(source);}).catch(error=>diagnostics?.record("Showroom model attachment error",error));
     }
     let selectedCar=carProfiles.apex;
     const tuning={engine:0,tyres:0,aero:0,paint:"stock",kit:"factory",rims:"silver",neon:"off",spoiler:"standard",ride:"normal"};
