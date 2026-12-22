@@ -24,7 +24,12 @@ they are a preview, not authoritative multiplayer racing.
 ## Architecture
 
 - `physics.mjs`: 120 Hz fixed-step arcade bicycle steering, signed velocity,
+  speed-sensitive steering, combined tyre-grip budget, delayed reverse, power taper,
+  independent Ackermann front-wheel steering and per-tyre rolling distance;
   limited nitro, drift, oriented footprints, swept motion and spatial broadphase.
+  A visual spring/damper models chassis pitch, roll and heave without lifting the
+  wheel contact points. This is an arcade handling model, not a full tyre, gearbox
+  or multi-body suspension simulation.
 - `city.mjs`: coherent bounded street grid, with matching rendered solid obstacles
   and collision geometry.
 - `game3d.js`: 3D city, rigged cars, garage, UI, audio and touch input. Race cars use
@@ -48,7 +53,9 @@ npm run check
 npm test
 ```
 The physics tests cover acceleration, both steering directions, reverse, high-speed
-collision, traffic and all four city boundaries, nitro and frame-rate invariance.
+collision, traffic and all four city boundaries, nitro and frame-rate invariance,
+top speed, reverse delay, grip allocation, drift recovery, wheel paths,
+suspension response and deterministic mixed-input stress testing.
 The scene regression uses real Three.js objects and a counting renderer (not WebGL)
 to exercise the actual game loop and mobile pointer event logic. Deployments run both
 test suites before publishing static files.

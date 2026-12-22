@@ -1,5 +1,5 @@
 // Rendered boxes and physics footprints are generated from the same dimensions.
-import { CITY, box, CollisionGrid } from './physics.mjs';
+import { CITY, box, CollisionGrid } from './physics.mjs?v=physics3';
 export function cityLayout() {
   const visuals=[],colliders=new CollisionGrid();
   function add(kind,x,y,z,w,h,d,color,solid=false) {

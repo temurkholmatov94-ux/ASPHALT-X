@@ -17,14 +17,14 @@ globalThis.matchMedia=()=>({matches:true});globalThis.ResizeObserver=class{obser
 let frame;globalThis.requestAnimationFrame=f=>{frame=f;};globalThis.CustomEvent=class{};
 get('track-select').value='sunset';get('car-select').value='apex';
 for(const id of ['pause-layer','finish-layer'])get(id).classList.add('hidden');
-let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href)).replace("'./city.mjs'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href));
+let code=fs.readFileSync(path.join(cwd,'game3d.js'),'utf8').replaceAll('./node_modules/three/build/three.module.js',new URL('./three-renderer-test-double.mjs',import.meta.url).href).replace("'./physics.mjs?v=physics3'",JSON.stringify(pathToFileURL(cwd+'/physics.mjs').href+'?v=physics3')).replace("'./city.mjs?v=physics3'",JSON.stringify(pathToFileURL(cwd+'/city.mjs').href+'?v=physics3'));
 await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 for(let i=0;i<20&&!win.ASPHALT_X_3D?.diagnostics;i++)await new Promise(r=>setTimeout(r,5));
 assert.equal(stage.dataset.graphics,'3d',win.__ASPHALT_X_3D_ERROR);
 const d=()=>win.ASPHALT_X_3D.diagnostics(),tick=(n=1)=>{for(let i=0;i<n;i++){now+=1000/60;frame(now);}};
 get('start-btn').emit('click');tick(1);assert(d().active);
-get('right-btn').emit('pointerdown');tick(40);assert(d().steering.every(x=>x<-.1));assert.equal(d().heading,0);
-get('gas-btn').emit('pointerdown',{pointerId:2});tick(60);assert(d().heading>.5);assert(d().wheelRoll.every(x=>x<0));assert(d().speed>0);assert(+get('speed').textContent>0);
+get('right-btn').emit('pointerdown');tick(40);assert(d().steering.every(x=>x<-.1));assert(Math.abs(d().steering[1])>Math.abs(d().steering[0]));assert.equal(d().heading,0);
+get('gas-btn').emit('pointerdown',{pointerId:2});tick(105);assert(d().heading>.5);assert(d().wheelRoll.every(x=>x<0));assert(d().wheelRoll[1]!==d().wheelRoll[3]);assert(Math.abs(d().suspension.roll)>.001);assert(d().speed>0);assert(+get('speed').textContent>0);
 get('right-btn').emit('pointerup');tick(30);assert(d().steering.every(x=>Math.abs(x)<.01));
 get('gas-btn').emit('pointercancel',{pointerId:2});tick(15);
 get('pause-btn').emit('click');const paused=d();tick(60);assert(d().paused);assert.equal(d().distance,paused.distance);

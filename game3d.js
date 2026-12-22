@@ -1,6 +1,6 @@
 // ASPHALT-X world-space 3D mode. Falls back to Canvas only on initialization failure.
-import {newVehicle,stepVehicle,steeringAngle,fixedClock,box,overlaps,clamp,CITY} from './physics.mjs';
-import {cityLayout} from './city.mjs';
+import {newVehicle,stepVehicle,frontWheelAngle,wheelTravel,fixedClock,box,overlaps,clamp,CITY} from './physics.mjs?v=physics3';
+import {cityLayout} from './city.mjs?v=physics3';
 (async()=>{
   const stage=document.querySelector(".stage"),fallback=document.getElementById("game");
   if(!stage||!fallback)return;
@@ -125,10 +125,10 @@ import {cityLayout} from './city.mjs';
       }
       // Wide performance tyres, multi-spoke forged rims and brake hubs.
       const wheelGeo=new THREE.CylinderGeometry(design.wheel,design.wheel,.31,20),rimGeo=new THREE.CylinderGeometry(design.wheel*.72,design.wheel*.72,.325,16);
-      const wheelParts=[],steeringWheels=[];
+      const wheelParts=[],steeringWheels=[],wheelPivots=[];
       for(const side of [-1,1])for(const axle of [-1,1]){
         const x=side*1.02*design.width,z=axle*1.28*design.length;
-        const pivot=new THREE.Group();pivot.position.set(x,design.wheel,z);root.add(pivot);
+        const pivot=new THREE.Group();pivot.position.set(x,design.wheel,z);root.add(pivot);wheelPivots.push(pivot);
         const rolling=new THREE.Group();pivot.add(rolling);
         const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;rolling.add(wheel);
         const rim=new THREE.Mesh(rimGeo,alloy);rim.rotation.z=Math.PI/2;rim.position.x=side*.012;rolling.add(rim);
@@ -181,7 +181,13 @@ import {cityLayout} from './city.mjs';
       if(custom.kit==="wide"){for(const side of [-1,1])for(const z of [-1.28,1.28]){const flare=new THREE.Mesh(new THREE.BoxGeometry(.16,.3,.82),carbon);flare.position.set(side*1.12,.61,z);root.add(flare)}const lip=new THREE.Mesh(new THREE.BoxGeometry(2.42,.07,.34),paint);lip.position.set(0,.43,-2.12);root.add(lip)}else if(custom.kit==="street"){for(const side of [-1,1]){const blade=new THREE.Mesh(new THREE.BoxGeometry(.2,.07,2.8),paint);blade.position.set(side*1.03,.38,0);root.add(blade)}}
       const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x05070b,transparent:true,opacity:.42,depthWrite:false}));
       shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.3*design.width,2.15*design.length,1);shadow.position.y=.008;root.add(shadow);
-      root.position.y=custom.ride==="high"?.12:0;
+      // Keep contact patches and ground shadow stationary while the sprung chassis
+      // independently pitches, rolls and heaves over the four wheels.
+      const chassis=new THREE.Group();
+      for(const part of [...root.children])if(part!==shadow&&!wheelPivots.includes(part))chassis.add(part);
+      root.add(chassis);
+      chassis.position.y=custom.ride==="high"?.12:0;
+      root.userData.chassis=chassis;root.userData.wheelPivots=wheelPivots;root.userData.brakeLights=tail;
       root.userData.wheels=wheelParts;root.userData.steeringWheels=steeringWheels;
       return root;
     }
@@ -512,6 +518,7 @@ import {cityLayout} from './city.mjs';
       active=true;paused=false;finished=false;started=true;speed=0;steer=0;drifting=false;raceLap=1;
       player.position.set(body.x,0,body.z);player.rotation.set(0,0,0);
       player.userData.steeringWheels.forEach(w=>w.rotation.y=0);player.userData.wheels.forEach(w=>w.rotation.x=0);
+      player.userData.chassis.rotation.set(0,0,0);player.userData.chassis.position.y=rideHeight/player.scale.y;
       camera.position.set(0,5.5,14);camera.lookAt(0,1,0);
       rivals.forEach((r,i)=>{r.progress=i*120+40;setRivalPose(r,r.progress);});
       $("message").classList.add("hidden");$("finish-layer").classList.add("hidden");$("pause-layer").classList.add("hidden");
@@ -566,21 +573,31 @@ import {cityLayout} from './city.mjs';
         const old=r.progress;setRivalPose(r,old+r.pace*dt);
         if(overlaps(body,r.body)){setRivalPose(r,old);}else{r.progress+=r.pace*dt;r.mesh.userData.wheels.forEach(w=>w.rotation.x-=r.pace*dt/.38);}
       }
-      const previousSpeed=body.speed;
+      const before={x:body.x,z:body.z,heading:body.heading};
       const result=stepVehicle(body,input,stats,dt,hitTest);
       if(result.hit&&result.impact>1.5&&now-lastImpact>260){lastImpact=now;crashShake=Math.min(.75,.2+result.impact/40);collisionCount++;burstSparks();}
-      // Wheel roll is proportional to actual ground movement, including reverse.
-      const spin=((body.speed||previousSpeed)<0?1:-1)*result.distance/(player.userData.wheelRadius*player.scale.y);
-      player.userData.wheels.forEach(w=>w.rotation.x+=spin);
+      // Each tyre rolls according to its own rigid-body contact path, so outside
+      // tyres cover more ground in bends, and reverse rotates them backwards.
+      const radius=player.userData.wheelRadius*player.scale.y;
+      const trackWidth=2*Math.abs(player.userData.wheelPivots[0].position.x*player.scale.x);
+      player.userData.wheelPivots.forEach((pivot,i)=>{
+        const x=pivot.position.x*player.scale.x,z=pivot.position.z*player.scale.z;
+        const angle=z<0?frontWheelAngle(body,stats,Math.sign(x),trackWidth):0;
+        pivot.rotation.y=-angle;
+        player.userData.wheels[i].rotation.x-=wheelTravel(before,body,x,z,angle)/radius;
+      });
       effectTimer+=dt;if(body.drifting&&effectTimer>.1){effectTimer=0;driftEffects();}
       raceLap=Math.min(RACE_LAPS,Math.floor(body.distance/RACE_LAP_LENGTH)+1);
       if(body.distance>=RACE_LAP_LENGTH*RACE_LAPS)finish();
     }
     function renderPose(dt,now){
       speed=body.speed*3.6;steer=body.steer;drifting=body.drifting;
-      player.position.set(body.x,rideHeight,body.z);
-      player.rotation.y=-body.heading;player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-body.steer*Math.min(.07,Math.abs(body.speed)*.002),8,dt);
-      for(const pivot of player.userData.steeringWheels)pivot.rotation.y=-steeringAngle(body,stats);
+      player.position.set(body.x,0,body.z);
+      player.rotation.y=-body.heading;
+      const chassis=player.userData.chassis,s=body.suspension;
+      chassis.rotation.set(s.pitch,0,s.roll);
+      chassis.position.y=(rideHeight+s.heave)/player.scale.y;
+      player.userData.brakeLights.color.setHex(body.brakePressure>.18?0xff6342:0xff123d);
       // Pull the camera inward when it would sit inside a solid structure.
       const sin=Math.sin(body.heading),cos=Math.cos(body.heading);
       let behind=9.5;
@@ -626,7 +643,7 @@ import {cityLayout} from './city.mjs';
     renderPose(0,performance.now());updateHud();
     stage.classList.add("has-3d");stage.dataset.graphics="3d";$("start-btn").disabled=false;
     // Read-only diagnostics for regression tests and mobile debugging.
-    window.ASPHALT_X_3D.diagnostics=()=>({active,paused,finished,x:body.x,z:body.z,heading:body.heading,speed:body.speed*3.6,nitro:body.nitro,distance:body.distance,collisionCount,steering:player.userData.steeringWheels.map(w=>w.rotation.y),wheelRoll:player.userData.wheels.map(w=>w.rotation.x),colliders:city.colliders.size,effects:effects.length,...lastStats});
+    window.ASPHALT_X_3D.diagnostics=()=>({active,paused,finished,x:body.x,z:body.z,heading:body.heading,speed:body.speed*3.6,nitro:body.nitro,distance:body.distance,collisionCount,yawRate:body.yawRate,lateralAccel:body.lateralAccel,longitudinalAccel:body.longitudinalAccel,slip:body.slip,drifting:body.drifting,boosting:body.boosting,suspension:{...body.suspension},steering:player.userData.steeringWheels.map(w=>w.rotation.y),wheelRoll:player.userData.wheels.map(w=>w.rotation.x),colliders:city.colliders.size,effects:effects.length,...lastStats});
     renderer.domElement.addEventListener("webglcontextlost",event=>{
       event.preventDefault();
       active=false;clearInput();engineCtx?.close?.().catch(()=>{});engineCtx=null;

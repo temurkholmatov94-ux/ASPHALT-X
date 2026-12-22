@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STEP,box,overlaps,newVehicle,CollisionGrid,stepVehicle,fixedClock,moveVehicle,steeringAngle,CITY} from '../physics.mjs';
-import {cityLayout} from '../city.mjs';
+import {STEP,box,overlaps,newVehicle,CollisionGrid,stepVehicle,fixedClock,moveVehicle,steeringAngle,frontWheelAngle,wheelTravel,CITY} from '../physics.mjs?v=physics3';
+import {cityLayout} from '../city.mjs?v=physics3';
 const stats={topSpeed:310,accel:95,handling:1,drift:1};
 const empty=()=>null;
 function run(v,seconds,input,hit=empty){for(let i=0;i<Math.round(seconds/STEP);i++)stepVehicle(v,input,stats,STEP,hit);return v;}
 test('straight driving accelerates in metres, not frame-scaled units',()=>{
   const v=run(newVehicle(),2,{gas:true});
-  assert(v.speed>30&&v.speed<55);assert(v.z< -25);assert.equal(v.x,0);
+  assert(v.speed>16&&v.speed<21);assert(v.z< -10);assert.equal(v.x,0);
+  let seconds=2;while(v.speed<100/3.6&&seconds<6){stepVehicle(v,{gas:true},stats,STEP,empty);seconds+=STEP;}
+  assert(seconds>2.7&&seconds<4.5,`Unexpected 0–100 time: ${seconds}`);
 });
 test('left and right mirror each other and change front-wheel angles',()=>{
   const a=run(newVehicle(),2,{gas:true,steer:-1}),b=run(newVehicle(),2,{gas:true,steer:1});
@@ -78,4 +80,72 @@ test('all grid hits agree with brute SAT for rotated vehicle samples',()=>{
   const grid=new CollisionGrid(8),all=[];
   for(let i=0;i<30;i++)all.push(grid.add(box(i*2-30,i%5*4-10,1+(i%3),3+(i%4),i*.1)));
   for(let i=0;i<2000;i++){const v=newVehicle(Math.sin(i*1.83)*35,Math.cos(i*.9)*15,i*.33);assert.equal(!!grid.hit(v),all.some(b=>overlaps(v,b)));}
+});
+test('advertised top speed is reachable and bounded without nitro',()=>{
+  const v=run(newVehicle(),90,{gas:true});
+  assert(v.speed*3.6>stats.topSpeed-1);
+  assert(v.speed*3.6<=stats.topSpeed+1e-6);
+});
+test('high-speed steering obeys grip budget and turns slower than parking speed',()=>{
+  const slow=newVehicle(),fast=newVehicle();slow.speed=9;fast.speed=55;
+  run(slow,1,{steer:1});run(fast,1,{steer:1});
+  assert(fast.heading<slow.heading*.35);
+  assert(Math.abs(fast.lateralAccel)<=1.16*9.81+1e-6);
+  const combined=newVehicle();combined.speed=25;run(combined,.8,{gas:true,steer:1});
+  assert(Math.hypot(combined.longitudinalAccel,combined.lateralAccel)<=1.16*9.81+.15);
+});
+test('Ackermann front wheels have distinct inner and outer angles, mirrored both ways',()=>{
+  const v=run(newVehicle(),1,{steer:1});
+  const right=frontWheelAngle(v,stats,1),left=frontWheelAngle(v,stats,-1);
+  assert(right>left&&left>0);
+  const reverse=run(newVehicle(),1,{steer:-1});
+  assert(Math.abs(frontWheelAngle(reverse,stats,-1)+right)<1e-8);
+  assert(Math.abs(frontWheelAngle(reverse,stats,1)+left)<1e-8);
+});
+test('outer tyre travels farther on a turn, and straight reverse rolls backward',()=>{
+  const start={x:0,z:0,heading:0},end={x:2,z:-5,heading:.6};
+  assert(wheelTravel(start,end,-.9,1.2)>wheelTravel(start,end,.9,1.2));
+  assert(wheelTravel(start,{x:0,z:2,heading:0},.9,-1.2)<0);
+  assert.equal(wheelTravel(start,start,.9,-1.2),0);
+});
+test('braking stops promptly, reverse requires a deliberate hold, accelerator releases reverse',()=>{
+  const v=newVehicle();v.speed=100/3.6;
+  let t=0;while(v.speed>.02&&t<10){stepVehicle(v,{brake:true},stats,STEP,empty);t+=STEP;}
+  assert(t>2&&t<3.4);assert.equal(v.speed,0);
+  run(v,.15,{brake:true});assert.equal(v.speed,0);
+  run(v,.5,{brake:true});assert(v.speed<0);
+  run(v,.5,{gas:true});assert(v.speed>0);
+});
+test('drift increases lateral slip and settles when handbrake is released',()=>{
+  const grip=newVehicle(),drift=newVehicle();grip.speed=22;drift.speed=22;
+  run(grip,.8,{gas:true,steer:1});run(drift,.8,{gas:true,steer:1,drift:true});
+  assert(drift.drifting);assert(Math.abs(drift.slip)>Math.abs(grip.slip)+3);
+  run(drift,1.2,{});assert(!drift.drifting);assert(Math.abs(drift.slip)<.15);
+});
+test('suspension lifts under throttle, dives under braking, rolls and returns to rest',()=>{
+  const v=run(newVehicle(),1,{gas:true});
+  assert(v.suspension.pitch>.025);assert(v.suspension.heave<0);
+  run(v,.35,{brake:true});assert(v.suspension.pitch<-.01);
+  const turn=newVehicle();turn.speed=16;run(turn,1,{steer:1});
+  assert(turn.suspension.roll>.02);
+  run(turn,1.3,{});assert(Math.abs(turn.suspension.roll)<.01);
+  const atRest=run(newVehicle(),1,{steer:1});assert.equal(atRest.suspension.roll,0);
+});
+test('empty nitro stays locked while held and recharges on release',()=>{
+  const v=newVehicle();v.speed=12;v.nitro=1;
+  run(v,.3,{gas:true,nitro:true});assert.equal(v.nitro,0);assert(!v.boosting);assert(v.boostLocked);
+  run(v,1,{gas:true,nitro:true});assert.equal(v.nitro,0);assert(!v.boosting);
+  run(v,1,{});assert(v.nitro>7);assert(!v.boostLocked);
+  run(v,.1,{gas:true,nitro:true});assert(v.boosting);
+});
+test('mixed controls and repeated city collisions keep suspension and vehicle state finite',()=>{
+  const city=cityLayout();const v=newVehicle();let seed=42;
+  const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/2**32;};
+  for(let i=0;i<12000;i++){
+    const input={gas:random()>.18,brake:random()<.08,nitro:random()>.9,drift:random()>.8,steer:random()*2-1};
+    stepVehicle(v,input,stats,STEP,p=>city.colliders.hit(p));
+    assert(!city.colliders.hit(v));
+    for(const n of [v.speed,v.slip,v.heading,...Object.values(v.suspension)])assert(Number.isFinite(n));
+    assert(Math.abs(v.suspension.pitch)<.2&&Math.abs(v.suspension.roll)<.2&&Math.abs(v.suspension.heave)<.16);
+  }
 });
