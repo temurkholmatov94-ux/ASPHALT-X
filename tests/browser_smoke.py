@@ -33,6 +33,8 @@ with sync_playwright() as pw:
     print('start',diag(),flush=True)
     assert diag()['design']=='apex' and diag()['districts']==16 and diag()['cityObjects']>5000
     assert page.locator('#city-minimap').is_visible(), 'Navigation map is not visible'
+    assert page.locator('#condition-hud').is_visible()
+    assert diag()['condition']==100 and diag()['trafficVehicles']==10
     for id in ['left-btn','right-btn','gas-btn','brake-btn','nitro-btn','drift-btn','pause-btn']:
         assert page.locator('#'+id).is_visible(),id
     # Actual browser multitouch through Chromium's CDP, with a stationary steering check.
@@ -57,6 +59,7 @@ with sync_playwright() as pw:
     page.wait_for_function('window.ASPHALT_X_3D.diagnostics().collisionCount>0',timeout=65000)
     touch([])
     print('impact',diag(),flush=True)
+    assert diag()['condition']<100 and diag()['lastDamageZone'] in ('front','rear','left','right')
     before=diag()
     touch([point('brake-btn',1)])
     page.wait_for_function('window.ASPHALT_X_3D.diagnostics().speed < -5',timeout=25000)

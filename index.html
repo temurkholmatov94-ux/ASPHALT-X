@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="style.css?v=city4">
+  <link rel="stylesheet" href="style.css?v=drive5">
 </head>
 <body>
   <div class="site-wrap">
@@ -106,7 +106,7 @@
           <div class="center-message" id="message"><div class="message-kicker">ASPHALT-X RACING SERIES</div><h1>OWN THE<br><em>ROAD.</em></h1><p>Choose your machine and destination.</p><div class="garage-selectors"><label>YOUR CAR<select id="car-select"><option value="vortex">Vortex · Street</option><option value="pulse">Pulse · GT</option><option value="apex" selected>Apex · Speed</option><option value="venom">Venom · Grip</option><option value="phantom">Phantom · Drift</option><option value="titan">Titan · Power</option></select></label><label>CITY LIGHTING<select id="track-select"><option value="sunset">Golden Hour</option><option value="night">Neon Night</option><option value="desert">Sunlit City</option></select></label></div><button id="start-btn" disabled class="primary-btn">START RACE <span>↗</span></button></div>
           <div class="pause-layer hidden" id="pause-layer"><h2>PAUSED</h2><p>Take a breath. The road is waiting.</p><button id="resume-btn" class="primary-btn">RESUME RACE</button></div>
           <div class="finish-layer hidden" id="finish-layer"><div class="message-kicker">RACE COMPLETE</div><h2 id="finish-title">FINISH!</h2><p id="finish-copy">You made your mark.</p><button id="restart-btn" class="primary-btn">RACE AGAIN ↻</button></div>
-          <div class="city-minimap" id="city-minimap" hidden><canvas id="minimap-canvas" width="160" height="160" aria-label="City map with your current location"></canvas><span id="district-name">CITY GRID</span></div><button id="pause-btn" class="race-pause" aria-label="Pause game" hidden>Ⅱ</button><div class="controls-hint"><span>←</span><span>STEER</span><span>→</span><i></i><span>X</span><span>DRIFT</span><i></i><span>SPACE</span><span>NITRO</span><i></i><span>P</span><span>PAUSE</span></div>
+          <div class="condition-hud" id="condition-hud" hidden><div><span>CONDITION</span><b id="condition-pct">100%</b></div><div class="condition-track"><i id="condition-fill"></i></div></div><div class="city-minimap" id="city-minimap" hidden><canvas id="minimap-canvas" width="160" height="160" aria-label="City map with your current location"></canvas><span id="district-name">CITY GRID</span></div><button id="pause-btn" class="race-pause" aria-label="Pause game" hidden>Ⅱ</button><div class="controls-hint"><span>←</span><span>STEER</span><span>→</span><i></i><span>X</span><span>DRIFT</span><i></i><span>SPACE</span><span>NITRO</span><i></i><span>P</span><span>PAUSE</span></div>
           <div class="touch-controls"><button id="left-btn" aria-label="Steer left">‹</button><button id="brake-btn" class="pedal-btn" aria-label="Brake">BRAKE</button><button id="gas-btn" class="pedal-btn" aria-label="Accelerate">GAS</button><button id="nitro-btn" aria-label="Nitro">N₂O</button><button id="drift-btn" aria-label="Handbrake drift">DRIFT</button><button id="right-btn" aria-label="Steer right">›</button></div>
         </section>
         <details id="game-console" class="game-console">
@@ -123,7 +123,7 @@
   <nav class="mobile-dock" aria-label="Quick navigation"><a href="#home"><b>⌂</b>HOME</a><a href="#garage"><b>◇</b>GARAGE</a><a href="#tracks"><b>⌁</b>TRACKS</a><a href="#multiplayer"><b>♧</b>RACE ONLINE</a><a href="#about"><b>ⓘ</b>ABOUT</a></nav>
   <script src="game-diagnostics.js?v=diagnostics1"></script>
   <script src="game.js?v=diagnostics1"></script>
-  <script type="module" src="game3d.js?v=city4" onerror="window.ASPHALT_X_DIAGNOSTICS?.fallback('Unable to load the 3D game module')"></script>
+  <script type="module" src="game3d.js?v=drive5" onerror="window.ASPHALT_X_DIAGNOSTICS?.fallback('Unable to load the 3D game module')"></script>
   <script type="module" src="multiplayer.js"></script>
   <script>
     document.getElementById('menu-toggle').addEventListener('click',function(){document.querySelector('.site-header').classList.toggle('menu-open')});

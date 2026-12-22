@@ -1,5 +1,5 @@
 // Original city districts; solid render objects and collision footprints share dimensions.
-import { CITY, box, CollisionGrid } from './physics.mjs?v=physics3';
+import { CITY, box, CollisionGrid, trafficSignal } from './physics.mjs?v=drive5';
 export function cityLayout() {
   const visuals=[],signs=[],colliders=new CollisionGrid();
   const {spacing,roadWidth,edge}=CITY;
@@ -98,10 +98,13 @@ export function cityLayout() {
     add('glow',x+sign*4,.026,z,10,.012,8,0xffd9a8,false,'plane');
     if(traffic){
       add('fixture',x,3.82,z,.39,.94,.43,0x161e24);
-      const facing=sign===1?1:-1;
-      for(let k=0;k<3;k++){
-        add('signal',x,4.10-k*.29,z+facing*.23,.17,.18,.05,k===0?0xef4a4b:k===1?0xa47738:0x21996d);
-        add('signal',x,4.10-k*.29,z-facing*.23,.17,.18,.05,k===2?0x58ea9a:k===1?0xa47738:0x773a38);
+      const ix=Math.round(x/spacing)*spacing,iz=Math.round(z/spacing)*spacing;
+      for(const axis of ['x','z'])for(const facing of [-1,1])for(let k=0;k<3;k++){
+        const lamp=['red','amber','green'][k],state=trafficSignal(0,ix,iz,axis);
+        const lit=state===lamp;
+        const colors=lit?[0xff3540,0xffb832,0x58ef8a]:[0x512026,0x4c3b20,0x164b31];
+        add('signal',x+(axis==='x'?facing*.22:0),4.10-k*.29,z+(axis==='z'?facing*.23:0),axis==='x'?.04:.17,.17,axis==='z'?.04:.17,colors[k]);
+        visuals.at(-1).signal={axis,x:ix,z:iz,lamp,k};
       }
     }
   }

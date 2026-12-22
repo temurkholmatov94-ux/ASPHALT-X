@@ -190,3 +190,135 @@ export function fixedClock(step=STEP,maxFrame=.1) {
     return ticks;
   }};
 }
+
+// The traffic model advances on the same deterministic clock as the player.
+// Routes use lane-centre straights connected by circular arcs, never teleporting
+// between headings or traversing sidewalks.
+export function trafficSignal(time,x,z,axis) {
+  const phase=((time+2*((Math.abs(Math.round(x/CITY.spacing))+Math.abs(Math.round(z/CITY.spacing)))%3))%26+26)%26;
+  if(axis==='z')return phase<10?'green':phase<12?'amber':'red';
+  return phase>=13&&phase<23?'green':phase>=23&&phase<25?'amber':'red';
+}
+const wrapDistance=(value,length)=>((value%length)+length)%length;
+export function roundedRoute(nodes,lane=3.4,radius=7) {
+  if(nodes.length<4)throw new Error('Traffic route must be closed');
+  const direction=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz);if(!m)throw new Error('Duplicate route node');return [dx/m,dz/m];};
+  const right=([dx,dz])=>[-dz,dx],mul=([x,z],n)=>[x*n,z*n],add=([x,z],[u,v])=>[x+u,z+v];
+  const corners=nodes.map((p,i)=>{
+    const incoming=direction(nodes[(i+nodes.length-1)%nodes.length],p),outgoing=direction(p,nodes[(i+1)%nodes.length]);
+    const turn=Math.sign(incoming[0]*outgoing[1]-incoming[1]*outgoing[0]);
+    if(!turn||Math.abs(incoming[0]*outgoing[0]+incoming[1]*outgoing[1])>.01)throw new Error('Route corners must be right angles');
+    const q=add(add(p,mul(right(incoming),lane)),mul(right(outgoing),lane));
+    const entry=add(q,mul(incoming,-radius)),exit=add(q,mul(outgoing,radius));
+    const center=add(entry,mul(right(incoming),radius*turn));
+    return {entry,exit,center,turn,incoming,outgoing};
+  });
+  const segments=[],stops=[];let length=0;
+  for(let i=0;i<corners.length;i++){
+    const c=corners[i],next=corners[(i+1)%corners.length];
+    const start=c.exit,end=next.entry,dir=direction(start,end);
+    const distance=Math.hypot(end[0]-start[0],end[1]-start[1]);
+    if(distance<1)throw new Error('Traffic corner radius too large');
+    const axis=dir[0]?'x':'z',k=axis==='x'?0:1,other=1-k;
+    // Stop the centre of the car just behind the painted stop line.
+    for(let j=-2;j<=2;j++){
+      const crossing=j*CITY.spacing,along=(crossing-start[k])*dir[k];
+      const at=along-18.8;
+      if(at>0&&at<=distance)stops.push({distance:length+at,axis,x:k===0?crossing:Math.round(start[other]/CITY.spacing)*CITY.spacing,z:k===1?crossing:Math.round(start[other]/CITY.spacing)*CITY.spacing});
+    }
+    segments.push({start: length,length:distance,from:start,dir,curvature:0});length+=distance;
+    segments.push({start:length,length:radius*Math.PI/2,center:next.center,angle:Math.atan2(next.entry[1]-next.center[1],next.entry[0]-next.center[0]),turn:next.turn,radius,curvature:next.turn/radius});
+    length+=radius*Math.PI/2;
+  }
+  return {length,segments,stops};
+}
+export function sampleRoute(route,progress) {
+  const distance=wrapDistance(progress,route.length),seg=route.segments.find(s=>distance<s.start+s.length)||route.segments.at(-1),d=distance-seg.start;
+  if(!seg.curvature)return {x:seg.from[0]+seg.dir[0]*d,z:seg.from[1]+seg.dir[1]*d,heading:Math.atan2(seg.dir[0],-seg.dir[1]),curvature:0,untilTurn:seg.length-d};
+  const angle=seg.angle+seg.turn*d/seg.radius,dx=-Math.sin(angle)*seg.turn,dz=Math.cos(angle)*seg.turn;
+  return {x:seg.center[0]+Math.cos(angle)*seg.radius,z:seg.center[1]+Math.sin(angle)*seg.radius,heading:Math.atan2(dx,-dz),curvature:seg.curvature,untilTurn:0};
+}
+export function trafficFleet() {
+  const s=CITY.spacing,loops=[
+    [[0,0],[s,0],[s,s],[0,s]],
+    [[-s,-s],[0,-s],[0,0],[-s,0]],
+    [[-2*s,-2*s],[2*s,-2*s],[2*s,2*s],[-2*s,2*s]]
+  ];
+  const fleet=[];
+  for(let i=0;i<loops.length;i++)for(const reverse of [false,true]){
+    const route=roundedRoute(reverse?[...loops[i]].reverse():loops[i]);
+    const count=i===2?2: (reverse?1:2);
+    for(let j=0;j<count;j++){
+      const progress=route.length*(j/count+.13+(reverse?.17:0));
+      fleet.push({route,progress,initialProgress:progress,body:{...box(0,0,2.05,3.95,0,'traffic'),...sampleRoute(route,progress)},speed:8,pace:11+(fleet.length%3)*1.5,braking:false,steering:0,travel:0,reason:'cruise'});
+    }
+  }
+  return fleet;
+}
+export function resetTraffic(car){
+  car.progress=car.initialProgress;Object.assign(car.body,sampleRoute(car.route,car.progress));car.speed=8;car.braking=false;car.steering=0;car.travel=0;car.reason='cruise';
+}
+export function stepTraffic(fleet,player,dt,time,staticHit=()=>null) {
+  for(const car of fleet){
+    const pose=sampleRoute(car.route,car.progress);
+    const ahead=pose.untilTurn,cornerSpeed=7.0;
+    let target=Math.min(car.pace,Math.sqrt(cornerSpeed**2+2*3.8*ahead)),stop=Infinity,reason='cruise';
+    for(const marker of car.route.stops){
+      const gap=wrapDistance(marker.distance-car.progress,car.route.length);
+      if(gap>Math.max(32,car.speed**2/8+6))continue;
+      const signal=trafficSignal(time,marker.x,marker.z,marker.axis);
+      if(signal==='red'||(signal==='amber'&&gap>car.speed**2/9+.6)){
+        if(gap<stop){stop=gap;reason='signal';}
+      }
+    }
+    if(Number.isFinite(stop))target=Math.min(target,Math.sqrt(Math.max(0,2*4.0*(stop-.03))));
+    // A forward corridor anticipates stopped cars and the player; final
+    // oriented-box validation also prevents intersection and turning overlap.
+    const sin=Math.sin(pose.heading),cos=Math.cos(pose.heading);
+    const blockers=[player,...fleet.filter(c=>c!==car).map(c=>c.body)].filter(Boolean);
+    for(const other of blockers){
+      const dx=other.x-car.body.x,dz=other.z-car.body.z,along=dx*sin-dz*cos,lateral=Math.abs(dx*cos+dz*sin);
+      if(along<=0||along>38||lateral>other.halfWidth+car.body.halfWidth+.8)continue;
+      // Use the other vehicle's projected oriented footprint, not its centre.
+      const rel=other.heading-pose.heading;
+      const bumper=along-car.body.halfLength-Math.abs(Math.cos(rel))*other.halfLength-Math.abs(Math.sin(rel))*other.halfWidth-2.4;
+      if(bumper<stop){target=Math.min(target,Math.sqrt(2*4.2*Math.max(0,bumper)));reason='vehicle';}
+    }
+    const oldSpeed=car.speed;
+    car.speed=Math.max(0,oldSpeed+clamp(target-oldSpeed,-6*dt,2.7*dt));
+    let travel=Math.min(car.speed*dt,Math.max(0,stop-.0001));
+    const next=sampleRoute(car.route,car.progress+travel);
+    const candidate={...car.body,...next};
+    if(travel>0&&(staticHit(candidate)||blockers.some(b=>overlaps(candidate,b)))){
+      travel=0;car.speed=0;reason='yield';
+    }else if(travel<car.speed*dt-.00001)car.speed=0;
+    car.progress=wrapDistance(car.progress+travel,car.route.length);
+    Object.assign(car.body,sampleRoute(car.route,car.progress));
+    car.travel+=travel;car.braking=car.speed<oldSpeed-.015||car.speed<.15;car.reason=reason;
+    car.steering=approach(car.steering,Math.atan(car.body.curvature*2.4),12,dt);
+  }
+}
+export const newDamage=()=>({front:0,rear:0,left:0,right:0});
+export function damageCondition(damage) {
+  const values=Object.values(damage);return clamp(1-values.reduce((a,b)=>a+b,0)*.18-Math.max(...values)*.18,.12,1);
+}
+export function impactDamage(damage,body,hit,impact) {
+  if(!hit||!Number.isFinite(impact)||impact<3)return null;
+  const dx=hit.x-body.x,dz=hit.z-body.z,c=Math.cos(body.heading),s=Math.sin(body.heading);
+  // Find the nearest point of the struck rectangle to the vehicle centre.
+  const hc=Math.cos(hit.heading||0),hs=Math.sin(hit.heading||0);
+  const lx=clamp(-dx*hc-dz*hs,-hit.halfWidth,hit.halfWidth),lz=clamp(dx*hs-dz*hc,-hit.halfLength,hit.halfLength);
+  const wx=dx+lx*hc-lz*hs,wz=dz+lx*hs+lz*hc;
+  const localX=wx*c+wz*s,localZ=-wx*s+wz*c;
+  const zone=Math.abs(localX/body.halfWidth)>Math.abs(localZ/body.halfLength)?(localX>0?'right':'left'):(localZ>0?'rear':'front');
+  const amount=clamp((impact-2)/28,.025,.80);
+  damage[zone]=clamp(damage[zone]+amount,0,1);
+  return {zone,amount,x:body.x+wx*.6,z:body.z+wz*.6};
+}
+// Bounded plastic deformation, evaluated from original geometry (not compound
+// transforms). Collision bounds intentionally stay conservative.
+export function dentVertex(x,y,z,w,l,damage) {
+  const f=clamp((-z/l-.47)/.53,0,1)**1.7*damage.front,r=clamp((z/l-.47)/.53,0,1)**1.7*damage.rear;
+  const left=clamp((-x/w-.62)/.38,0,1)**1.5*damage.left,right=clamp((x/w-.62)/.38,0,1)**1.5*damage.right;
+  return [x+(left-right)*.16,y-Math.max(f,r,left,right)*(.055+.035*Math.cos(z*9)),z+(f-r)*.39];
+}

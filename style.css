@@ -435,3 +435,11 @@ body{background:#050507}
 .city-minimap canvas{width:100%;height:auto;aspect-ratio:1}
 .city-minimap span{font-size:9px;font-weight:800;letter-spacing:.4px;text-align:center;color:#dbe6f0;white-space:nowrap}
 @media(pointer:coarse),(max-width:650px){.city-minimap{left:10px;top:117px;width:78px;padding:4px;border-radius:5px}.city-minimap span{font-size:7px;letter-spacing:0}}
+
+/* Vehicle condition stays separate from the nitro meter and touch controls. */
+.condition-hud{display:none;position:absolute;z-index:3;top:71px;left:50%;transform:translateX(-50%);width:142px;pointer-events:none;color:#d7e4ec;text-shadow:0 1px 5px #000}
+.stage[data-graphics="3d"] .condition-hud:not([hidden]){display:block}
+.condition-hud>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:9px;font-weight:800;letter-spacing:1px;margin-bottom:5px}
+.condition-track{height:4px;background:#0e1721bb;border-radius:4px;overflow:hidden}
+.condition-track i{display:block;width:100%;height:100%;background:#62dcb1;transition:width .18s,background-color .18s}
+@media(pointer:coarse),(max-width:650px){.condition-hud{top:120px;width:101px}.condition-hud>div:first-child{font-size:8px;letter-spacing:.2px}}
